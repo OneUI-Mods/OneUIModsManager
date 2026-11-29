@@ -25,10 +25,20 @@
       "repo": "OneUIHomeTweaks",
       "packageName": "dev.ryuya.oneuihometweaks",
       "title": "One UI Home Tweaks",
-      "description": "ホーム・クイックパネル・設定画面の調整",
+      "description": "ホーム・クイックパネルの調整",
       "category": "appearance",
       "certificates": [
         "7938e1850451b95c45c8f138a768c9da7c5d9db7fb61a883ac8dc724077ddb03"
+      ]
+    },
+    {
+      "repo": "GalaxySettingsTools",
+      "packageName": "dev.ryuya.galaxysettingstools",
+      "title": "Galaxy Settings Tools",
+      "description": "設定アプリの高速化・アプリ別の音声再生・アニメーション倍率の調整",
+      "category": "device",
+      "certificates": [
+        "1e9dd461e62d8b712789de2a8467d28d75dc6ee1feb1a5d01a6b0dfffa47ee26"
       ]
     },
     {
