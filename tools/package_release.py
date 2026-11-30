@@ -25,6 +25,7 @@ def validate(apk, tools):
     badging = run(tools / "aapt2", "dump", "badging", apk, capture=True).stdout
     if (
         "name='dev.ryuya.oneuimods'" not in badging
+        or "minSdkVersion:'35'" not in badging
         or "targetSdkVersion:'37'" not in badging
     ):
         raise RuntimeError("Unexpected package or SDK")

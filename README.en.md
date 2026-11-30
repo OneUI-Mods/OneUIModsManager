@@ -17,7 +17,7 @@ An Android app for browsing OneUI-Mods apps and updating them from GitHub Releas
 
 ## Requirements
 
-Manager runs on Android 16 or later and does not require root or Vector. Each app has its own OS and installation requirements. Manager reports an OS incompatibility when a downloaded APK requires a newer version of Android.
+Manager runs on Android 15 or later and does not require root or Vector. Each app has its own OS and installation requirements. Manager reports an OS incompatibility when a downloaded APK requires a newer version of Android.
 
 ## Installation and updates
 

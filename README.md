@@ -17,7 +17,7 @@ OneUI-Modsのアプリを一覧で確認し、GitHub Releaseから更新でき�
 
 ## 対応環境
 
-ManagerはAndroid 16以降で使えます。root・Vectorは不要です。個別アプリの対応OSと導入条件は各READMEを確認してください。ダウンロードしたAPKが端末より新しいAndroidを必要とする場合は、OS非対応と表示します。
+ManagerはAndroid 15以降で使えます。root・Vectorは不要です。個別アプリの対応OSと導入条件は各READMEを確認してください。ダウンロードしたAPKが端末より新しいAndroidを必要とする場合は、OS非対応と表示します。
 
 ## 導入と更新
 
