@@ -265,13 +265,17 @@
     },
     {
       "repo": "package-installer-compat",
-      "packageName": "dev.ryuya.packageinstallercompat",
+      "packageName": "net.ryuya_dev.packageinstallercompat",
       "title": "Package Installer Compatibility",
       "description": "純正インストーラーで低いtarget SDKのAPKをインストールできるようにする",
       "category": "device",
       "certificates": [
         "2e055d8ff93ef42bb8719e230044aa97aaa1c0cd28214ed148f4d48b142962ed"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.packageinstallercompat",
+        "firstVersion": "0.2.18"
+      }
     },
     {
       "repo": "DexPilot",
