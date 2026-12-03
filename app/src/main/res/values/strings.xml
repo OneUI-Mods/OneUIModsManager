@@ -97,4 +97,9 @@
     <string name="close">Close</string>
     <string name="version_label">Version %1$s</string>
     <string name="reload_note">For a module update, follow the reload instructions in its release notes.</string>
+    <string name="simeji_migration_needed">Simeji Clean migration available</string>
+    <string name="simeji_previous_version">Previous app installed · %1$s</string>
+    <string name="simeji_migration_instructions">Disable the old module in Vector. Install and open the new app, enable it for Simeji in Vector, and reload Simeji. Then uninstall the previous app. The new app has its own settings.</string>
+    <string name="simeji_uninstall_previous">Uninstall previous app</string>
+    <string name="simeji_remove_previous">Previous Simeji Clean app still installed</string>
 </resources>

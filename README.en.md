@@ -4,6 +4,8 @@
 
 An Android app for browsing OneUI-Mods apps and updating them from GitHub Releases.
 
+When moving from Simeji Clean v0.1.x, the Manager shows a migration notice. Install the new app, set its Simeji scope in Vector, then use the button on the app details screen to uninstall the previous app.
+
 ## Features
 
 - Search and filter installed and uninstalled apps.

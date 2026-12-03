@@ -203,7 +203,7 @@
     },
     {
       "repo": "simeji-clean",
-      "packageName": "net.ryuya_dev.simejiclean",
+      "packageName": "dev.ryuya.simejiclean",
       "title": "Simeji Clean",
       "description": "Simejiの特定の広告・おすすめパネルを非表示にする",
       "category": "appearance",

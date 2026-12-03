@@ -293,6 +293,7 @@ class MainActivity : InstallerActivity() {
         for (item in state!!.apps!!) key.append(item!!.repo)
             .append(AppStatus.label(this, state!!, item!!))
             .append(InstalledApp.read(this, item!!))
+            .append(SimejiMigration.previous(this, item!!))
         if (key.toString() == renderedKey) return
         renderedKey = key.toString()
         appList!!.removeAllViews()
@@ -301,7 +302,8 @@ class MainActivity : InstallerActivity() {
         var updating: Int = 0
         val needle = TextCompatibility.strip(search).lowercase()
         for (app in state!!.apps!!) {
-            val installed: Boolean = InstalledApp.read(this, app!!) != null
+            val installed = InstalledApp.read(this, app!!) != null ||
+                SimejiMigration.previous(this, app!!) != null
             val visible: Boolean =
                 (filter == 0 || filter == 1 && installed || filter == 2 && !installed) &&
                     (app.title + " " + app.description + " " + app.packageName)
@@ -311,7 +313,9 @@ class MainActivity : InstallerActivity() {
                 row(appList, app!!)
                 shown++
             }
-            if (state!!.update(app!!) || ReadyStore.read(this, app!!) != null) {
+            if (state!!.update(app!!) || ReadyStore.read(this, app!!) != null ||
+                SimejiMigration.previous(this, app!!) != null
+            ) {
                 row(updateList, app!!)
                 updating++
             }
@@ -342,14 +346,13 @@ class MainActivity : InstallerActivity() {
         header.addView(title, LayoutParams(0, -2, 1f))
         title.addView(Ui.text(this, app.title, true))
         val installed = InstalledApp.read(this, app)
-        title.addView(
-            Ui.text(
-                this,
-                if (installed == null) getString(R.string.not_installed)
-                else getString(R.string.installed_version, installed.name),
-                false,
-            ),
-        )
+        val previous = SimejiMigration.previous(this, app)
+        val subtitle = when {
+            installed != null -> getString(R.string.installed_version, installed.name)
+            previous != null -> getString(R.string.simeji_previous_version, previous.name)
+            else -> getString(R.string.not_installed)
+        }
+        title.addView(Ui.text(this, subtitle, false))
         body.addView(header, LayoutParams(-1, -2))
         val caption = Ui.text(this, AppStatus.label(this, state!!, app), false)
         caption.setPadding(0, Ui.dp(this, 12), 0, 0)

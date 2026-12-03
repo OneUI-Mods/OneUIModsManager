@@ -4,6 +4,8 @@
 
 OneUI-Modsのアプリを一覧で確認し、GitHub Releaseから更新できるAndroidアプリです。
 
+Simeji Clean v0.1.xから移行するときは、一覧に「Simeji Cleanの移行が必要」と表示します。新版のAPKを入れ、VectorでSimejiへの適用を設定したら、詳細画面のボタンで旧版をアンインストールしてください。
+
 ## できること
 
 - インストール済み／未インストールのアプリを検索・絞り込み

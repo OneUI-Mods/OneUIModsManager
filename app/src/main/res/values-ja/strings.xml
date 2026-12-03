@@ -97,4 +97,9 @@
     <string name="close">閉じる</string>
     <string name="version_label">バージョン %1$s</string>
     <string name="reload_note">モジュールを更新した場合は、リリースの案内に従って対象アプリを再読み込みしてください。</string>
+    <string name="simeji_migration_needed">Simeji Cleanの移行が必要</string>
+    <string name="simeji_previous_version">旧版インストール済み · %1$s</string>
+    <string name="simeji_migration_instructions">Vectorで旧版を無効にします。新版をインストールして開き、VectorでSimejiをスコープに設定してからSimejiを読み込み直します。その後、旧版をアンインストールしてください。設定は新版でやり直してください。</string>
+    <string name="simeji_uninstall_previous">旧版をアンインストール</string>
+    <string name="simeji_remove_previous">Simeji Cleanの旧版が残っています</string>
 </resources>
