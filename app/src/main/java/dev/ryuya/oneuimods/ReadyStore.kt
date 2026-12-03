@@ -16,7 +16,7 @@ object ReadyStore {
     }
 
     private fun storageName(app: AppEntry): String? =
-        if (SimejiMigration.appliesTo(app)) app.packageName else app.repo
+        if (app.migration != null) app.packageName else app.repo
 
     @JvmStatic
     fun file(c: Context, app: AppEntry): File? {

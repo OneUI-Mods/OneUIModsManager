@@ -47,7 +47,7 @@ class AppDetailActivity : InstallerActivity() {
         if (body == null) return
         val currentRelease = state!!.release(app!!)
         val shutterNeedsPermission = ShutterMuteSetup.needsPermission(this, app!!)
-        val previous = SimejiMigration.previous(this, app!!)
+        val previous = PackageMigration.previous(this, app!!)
         val key: String =
             (AppStatus.label(this, state!!, app!!) +
                 InstalledApp.read(this, app!!) +
@@ -74,16 +74,16 @@ class AppDetailActivity : InstallerActivity() {
         val release = state!!.release(app!!)
         val ready = ReadyStore.read(this, app!!)
         if (previous != null) {
-            intro.addView(Ui.text(this, getString(R.string.simeji_previous_version, previous.name), false))
-            intro.addView(Ui.text(this, getString(R.string.simeji_migration_instructions), false))
+            intro.addView(Ui.text(this, getString(R.string.migration_previous_version, previous.name), false))
+            intro.addView(Ui.text(this, getString(R.string.migration_instructions), false))
             if (installed != null) {
-                val uninstall = Ui.button(this, R.string.simeji_uninstall_previous, false)!!
+                val uninstall = Ui.button(this, R.string.migration_uninstall_previous, false)!!
                 uninstall.setOnClickListener {
-                    if (InstalledApp.fresh(this, app!!) != null) {
+                    if (InstalledApp.fresh(this, app!!)?.enabled == true) {
                         startActivity(
                             Intent(
                                 Intent.ACTION_DELETE,
-                                Uri.fromParts("package", SimejiMigration.PREVIOUS_PACKAGE, null),
+                                Uri.fromParts("package", app!!.migration!!.previousPackage, null),
                             )
                         )
                     }

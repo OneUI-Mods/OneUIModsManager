@@ -70,9 +70,9 @@ class ManagerState private constructor(c: Context) {
 
     fun release(app: AppEntry): Release? {
         val releases = feeds.getOrDefault(app.repo, java.util.List.of<Release?>())!!
-        val compatible = if (SimejiMigration.appliesTo(app)) {
-            releases.filter(SimejiMigration::isNewRelease).toMutableList()
-        } else releases
+        val compatible = app.migration?.let { migration ->
+            releases.filter(migration::includes).toMutableList()
+        } ?: releases
         return ReleasePolicy.choose(compatible, previews())
     }
 
@@ -85,7 +85,7 @@ class ManagerState private constructor(c: Context) {
         val installed = InstalledApp.read(context, app)
         val available = release(app) ?: return false
         if (installed != null) return ReleasePolicy.update(installed.code, installed.name, available)
-        return SimejiMigration.previous(context, app) != null
+        return PackageMigration.previous(context, app) != null
     }
 
     fun refresh(force: Boolean) {

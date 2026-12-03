@@ -13,43 +13,59 @@
     },
     {
       "repo": "OneUIHomeTweaks",
-      "packageName": "dev.ryuya.oneuihometweaks",
+      "packageName": "net.ryuya_dev.oneuihometweaks",
       "title": "One UI Home Tweaks",
       "description": "ホーム・クイックパネルの調整",
       "category": "appearance",
       "certificates": [
         "7938e1850451b95c45c8f138a768c9da7c5d9db7fb61a883ac8dc724077ddb03"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.oneuihometweaks",
+        "firstVersion": "0.21.301"
+      }
     },
     {
       "repo": "GalaxySettingsTools",
-      "packageName": "dev.ryuya.galaxysettingstools",
+      "packageName": "net.ryuya_dev.galaxysettingstools",
       "title": "Galaxy Settings Tools",
       "description": "設定アプリの高速化・アプリ別の音声再生・アニメーション倍率の調整",
       "category": "device",
       "certificates": [
         "1e9dd461e62d8b712789de2a8467d28d75dc6ee1feb1a5d01a6b0dfffa47ee26"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.galaxysettingstools",
+        "firstVersion": "0.1.67"
+      }
     },
     {
       "repo": "GalaxyGlassTools",
-      "packageName": "dev.ryuya.galaxyglass",
+      "packageName": "net.ryuya_dev.galaxyglass",
       "title": "Galaxy Glass Tools",
       "description": "ホーム・通知・クイックパネル・撮影UIのガラス表示",
       "category": "appearance",
       "certificates": [
         "e19cfbca86a4988919d8eb58a9655518a126f3d2d96f03cf96285438364bad7e"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.galaxyglass",
+        "firstVersion": "0.4.48"
+      }
     },
     {
       "repo": "GalaxyCameraTools",
-      "packageName": "dev.ryuya.galaxycamera",
+      "packageName": "net.ryuya_dev.galaxycamera",
       "title": "Galaxy Camera Tools",
       "description": "カメラ・Expert RAWの機能拡張",
       "category": "camera",
       "certificates": [
         "c46e5158643284a8eb345958b4bf72d09c30c2a5a3819c05b5f7b53c31d263ad"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.galaxycamera",
+        "firstVersion": "0.2.23"
+      }
     },
     {
       "repo": "sim-pilot",
@@ -83,53 +99,73 @@
     },
     {
       "repo": "galaxy-adaptive-statusbar",
-      "packageName": "dev.ryuya.galaxybar",
+      "packageName": "net.ryuya_dev.galaxybar",
       "title": "Galaxy Adaptive Bar",
       "description": "背景に合わせたステータスバーの配色",
       "category": "appearance",
       "certificates": [
         "aaecd6957a8e72d09462e04204b04b23c4f3bd3d9534fc62c4eb2ba29596265d"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.galaxybar",
+        "firstVersion": "0.7.33"
+      }
     },
     {
       "repo": "galaxy-service-panel",
-      "packageName": "dev.ryuya.galaxyservicepanel",
+      "packageName": "net.ryuya_dev.galaxyservicepanel",
       "title": "Galaxy Service Panel",
       "description": "Service Modeの表示を整理",
       "category": "device",
       "certificates": [
         "4cda6775c402ba4cbc2591ffb3490b825d53a0aa7fafd98d67e85b337e8df0b0"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.galaxyservicepanel",
+        "firstVersion": "0.2.9"
+      }
     },
     {
       "repo": "galaxy-reload",
-      "packageName": "dev.ryuya.galaxyreload",
+      "packageName": "net.ryuya_dev.galaxyreload",
       "title": "Galaxy Reload",
       "description": "SystemUIの再読み込み",
       "category": "device",
       "certificates": [
         "52a22de1aed8b3c3d34c02f8fe0f0206eaee25081def64d8182ca5930cbf85fb"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.galaxyreload",
+        "firstVersion": "0.2.12"
+      }
     },
     {
       "repo": "GalaxyCaptureTools",
-      "packageName": "dev.ryuya.galaxycapture",
+      "packageName": "net.ryuya_dev.galaxycapture",
       "title": "Galaxy Capture Tools",
       "description": "画面録画・スクリーンショットの機能拡張",
       "category": "camera",
       "certificates": [
         "3c18719ba633ed0e891d8dca62053c849986156fd10410bd5f0115113ffa6075"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.galaxycapture",
+        "firstVersion": "0.4.36"
+      }
     },
     {
       "repo": "SleepStore",
-      "packageName": "dev.ryuya.sleepstore",
+      "packageName": "net.ryuya_dev.sleepstore",
       "title": "SleepStore",
       "description": "ディープスリープ中のアプリの更新表示",
       "category": "device",
       "certificates": [
         "9d1f5a2cea5340c434682221e355cbfc92f8a97cdf6994f782ff6d96660a90b6"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.sleepstore",
+        "firstVersion": "0.2.11"
+      }
     },
     {
       "repo": "galaxy-shutter-mute-manager",
@@ -153,23 +189,31 @@
     },
     {
       "repo": "HomePodBridge",
-      "packageName": "dev.ryuya.homepodbridge",
+      "packageName": "net.ryuya_dev.homepodbridge",
       "title": "HomePod Bridge",
       "description": "HomePodへの音声転送・音声モードと遅延の調整",
       "category": "device",
       "certificates": [
         "90890d1b2de09cdfd17b2b20c7a6b069a9559f7bad345c17c6d969d336599b8c"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.homepodbridge",
+        "firstVersion": "0.2.13"
+      }
     },
     {
       "repo": "GalaxyGameMonitor",
-      "packageName": "dev.ryuya.galaxygamemonitor",
+      "packageName": "net.ryuya_dev.galaxygamemonitor",
       "title": "Galaxy Game Monitor",
       "description": "ゲームブースターのCPU・GPU負荷表示、GOSのGPUクロック上限とGMU目標FPSの設定",
       "category": "device",
       "certificates": [
         "e045b00c5fd69f0bd6b2f8cd7a044a2952c32ea063b081c6702f5972c774efd9"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.galaxygamemonitor",
+        "firstVersion": "0.4.30"
+      }
     },
     {
       "repo": "GalaxyChargeMonitor",
@@ -193,23 +237,31 @@
     },
     {
       "repo": "app-battery-tools",
-      "packageName": "dev.ryuya.appbatterytools",
+      "packageName": "net.ryuya_dev.appbatterytools",
       "title": "App Battery Tools",
       "description": "アプリごとの不要な電池消費を抑制",
       "category": "device",
       "certificates": [
         "075d75e7a93f2e185e1000566e8bb14947c0d1c96b1a8b0418b0b709a92d18e3"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.appbatterytools",
+        "firstVersion": "0.6.9"
+      }
     },
     {
       "repo": "simeji-clean",
-      "packageName": "dev.ryuya.simejiclean",
+      "packageName": "net.ryuya_dev.simejiclean",
       "title": "Simeji Clean",
       "description": "Simejiの特定の広告・おすすめパネルを非表示にする",
       "category": "appearance",
       "certificates": [
         "67db8e3df1bc1e0be42e3f78958688a32c8444d23c817974dbb84016f0700329"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.simejiclean",
+        "firstVersion": "0.2.1"
+      }
     },
     {
       "repo": "package-installer-compat",
@@ -223,23 +275,31 @@
     },
     {
       "repo": "DexPilot",
-      "packageName": "dev.ryuya.installoptimization",
+      "packageName": "net.ryuya_dev.installoptimization",
       "title": "DexPilot",
       "description": "アプリのインストール時のDEX最適化とCPU上限を管理",
       "category": "device",
       "certificates": [
         "fb3e5ce97401ddba8bcfa3a7bc5bace5be34d11252b906838c61b82c30b8bba3"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.installoptimization",
+        "firstVersion": "0.1.44"
+      }
     },
     {
       "repo": "accessibility-keeper",
-      "packageName": "dev.ryuya.accessibilitykeeper",
+      "packageName": "net.ryuya_dev.accessibilitykeeper",
       "title": "Accessibility Keeper",
       "description": "強制終了してもユーザー補助の許可を保つ",
       "category": "device",
       "certificates": [
         "03142ba0c66ad51d050263897f25a39aa68f1783e7138c2c724fb377f670cd2d"
-      ]
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.accessibilitykeeper",
+        "firstVersion": "0.1.8"
+      }
     },
     {
       "repo": "OneDriveGalleryBridge",
@@ -250,6 +310,34 @@
       "certificates": [
         "77417775a457a8153b940489ef36be228d06c03226b8d4c478ef546ec6731ef7"
       ]
+    },
+    {
+      "repo": "GalaxyDownmixer",
+      "packageName": "net.ryuya_dev.galaxydownmixervector",
+      "title": "Galaxy Downmixer",
+      "description": "Galaxy Downmixer",
+      "category": "device",
+      "certificates": [
+        "07bb58392fa5680b6294ab90f49042230b6b1944cd1b7ceb0aada503ec7c92dd"
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.galaxydownmixervector",
+        "firstVersion": "0.3.1"
+      }
+    },
+    {
+      "repo": "VectorBroadcastGuard",
+      "packageName": "net.ryuya_dev.vectorbroadcastguard",
+      "title": "Vector Broadcast Guard",
+      "description": "Vector Broadcast Guard",
+      "category": "device",
+      "certificates": [
+        "c4792c19a908798ad2652752b1b59a300454b7655de223db9edb025cd4051cd9"
+      ],
+      "replaces": {
+        "packageName": "dev.ryuya.vectorbroadcastguard",
+        "firstVersion": "0.1.3"
+      }
     }
   ]
 }

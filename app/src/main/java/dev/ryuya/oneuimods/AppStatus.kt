@@ -12,12 +12,12 @@ object AppStatus {
         val installed = InstalledApp.read(c, app)
         val release = state.release(app)
         if (installed == null) return c.getString(
-            if (SimejiMigration.previous(c, app) != null) R.string.simeji_migration_needed
+            if (PackageMigration.previous(c, app) != null) R.string.migration_needed
             else R.string.not_installed
         )
-        if (SimejiMigration.previous(c, app) != null &&
+        if (PackageMigration.previous(c, app) != null &&
             !ReleasePolicy.update(installed.code, installed.name, release)
-        ) return c.getString(R.string.simeji_remove_previous)
+        ) return c.getString(R.string.migration_remove_previous)
         if (release == null)
             return c.getString(
                 if (state.errors.containsKey(app.repo)) R.string.cached else R.string.no_release
