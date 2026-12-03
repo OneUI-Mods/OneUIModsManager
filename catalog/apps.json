@@ -240,6 +240,16 @@
       "certificates": [
         "03142ba0c66ad51d050263897f25a39aa68f1783e7138c2c724fb377f670cd2d"
       ]
+    },
+    {
+      "repo": "OneDriveGalleryBridge",
+      "packageName": "dev.ryuya.galleryonedrive",
+      "title": "OneDrive Gallery Bridge",
+      "description": "Samsung ギャラリーで OneDrive のアルバムを表示し、写真・動画をストリーミング",
+      "category": "device",
+      "certificates": [
+        "77417775a457a8153b940489ef36be228d06c03226b8d4c478ef546ec6731ef7"
+      ]
     }
   ]
 }
