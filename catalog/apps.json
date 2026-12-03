@@ -307,7 +307,11 @@
     },
     {
       "repo": "OneDriveGalleryBridge",
-      "packageName": "dev.ryuya.galleryonedrive",
+      "packageName": "net.ryuya_dev.galleryonedrive",
+      "replaces": {
+        "packageName": "dev.ryuya.galleryonedrive",
+        "firstVersion": "0.3.1"
+      },
       "title": "OneDrive Gallery Bridge",
       "description": "Samsung ギャラリーで OneDrive のアルバムを表示し、写真・動画をストリーミング",
       "category": "device",
