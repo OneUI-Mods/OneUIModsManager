@@ -8,6 +8,9 @@ internal object SimejiMigration {
     private const val PACKAGE = "dev.ryuya.simejiclean"
     private const val FIRST_NEW_VERSION = "0.2.0"
 
+    fun currentCatalogPackage(repo: String, packageName: String): String =
+        if (repo == "simeji-clean" && packageName == PREVIOUS_PACKAGE) PACKAGE else packageName
+
     fun appliesTo(app: AppEntry): Boolean =
         app.repo == "simeji-clean" && app.packageName == PACKAGE
 

@@ -42,7 +42,7 @@ data class AppEntry(
             if (certs.isEmpty()) throw JSONException("Missing certificate")
             return AppEntry(
                 repo,
-                pkg,
+                SimejiMigration.currentCatalogPackage(repo, pkg),
                 value.getString("title"),
                 value.optString("description"),
                 value.optString("category", "device"),
