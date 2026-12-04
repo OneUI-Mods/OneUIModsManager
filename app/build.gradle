@@ -28,8 +28,8 @@ android {
         applicationId 'dev.ryuya.oneuimods'
         minSdk 35
         targetSdk 37
-        versionCode 19
-        versionName '0.2.15'
+        versionCode 20
+        versionName '0.2.16'
     }
     buildFeatures {
         buildConfig true
