@@ -346,6 +346,16 @@
         "packageName": "dev.ryuya.vectorbroadcastguard",
         "firstVersion": "0.1.3"
       }
+    },
+    {
+      "repo": "galaxy-memory-diet",
+      "packageName": "net.ryuya_dev.galaxymemorydiet",
+      "title": "Galaxy Memory Diet",
+      "description": "機能削減なしでZRAM圧縮・VM・THP・常時トレースを調整するKernelSUモジュール管理アプリ",
+      "category": "device",
+      "certificates": [
+        "420671be41f794f57248fe995e14b5f878399b80d70528d45109c056db57a64c"
+      ]
     }
   ]
 }
