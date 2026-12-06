@@ -356,6 +356,16 @@
       "certificates": [
         "420671be41f794f57248fe995e14b5f878399b80d70528d45109c056db57a64c"
       ]
+    },
+    {
+      "repo": "galaxy-game-diet",
+      "packageName": "net.ryuya_dev.galaxygamediet",
+      "title": "Galaxy Game Diet",
+      "description": "ゲーム起動中だけCPU熱枠集中・スタッター防止VM/I/O・安全メモリ確保を自動適用するKernelSUモジュール管理アプリ",
+      "category": "device",
+      "certificates": [
+        "e74d6375b5f1e8ae8d4b61f0da6f85b7ddd5a3481997a77c2a4bf5401d733703"
+      ]
     }
   ]
 }
