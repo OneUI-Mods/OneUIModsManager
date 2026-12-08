@@ -4,16 +4,17 @@
 
 An Android app for browsing OneUI-Mods apps and updating them from GitHub Releases.
 
-When moving from Simeji Clean v0.1.x, the Manager shows a migration notice. Install the new app, set its Simeji scope in Vector, then use the button on the app details screen to uninstall the previous app.
+When a module has migrated to a new package name and the previous package is still installed, the Manager shows **Move to the new app** or **Previous app still installed**. Disable the previous module in Vector before installing, verify the new app, then uninstall the old app from its details screen.
 
 ## Features
 
 - Search and filter installed and uninstalled apps.
-- Check up to four apps in parallel and compare installed versions with public GitHub releases.
-- Switch between stable releases and prereleases with **Include prereleases**.
-- Read release notes, download APKs, and update through Android's installation confirmation screen.
-- Prepare multiple updates and install them one at a time.
+- Check multiple apps in parallel (up to 4 unauthenticated, or up to 6 with a GitHub token) and skip unchanged releases via ETag / 304 responses while comparing installed versions with public GitHub releases.
+- Switch between stable releases and prereleases with **Include preview releases**.
+- Read release notes, download APKs, and install or update using your chosen installer (Android's default installer, Shizuku, root, Sui, or third-party APK installers).
+- Prepare multiple updates and install them one at a time (or automatically in sequence when using root, Shizuku, or Sui).
 - Verify package names, signing certificates, SHA-256 hashes, and versions.
+- Optionally configure a GitHub personal access token to increase the GitHub API rate limit.
 - Japanese and English UI, light and dark themes, and an in-app license list.
 - Fetch additions and changes from the public catalog without updating the manager itself.
 
@@ -25,7 +26,7 @@ Manager runs on Android 15 or later and does not require root or Vector. Each ap
 
 Install the signed `*-release.apk` from [Releases](https://github.com/OneUI-Mods/OneUIModsManager/releases). The first time you install an update through this app, Android requires **Allow from this source**.
 
-Choose an app under **Apps**, read its release notes, and download it. Under **Updates**, you can prepare all available updates together. Confirm regular installs through Android's installer. After updating a module, follow that app's instructions for reloading its target processes. The manager never automatically restarts the device.
+Choose an app under **Apps**, read its release notes, and download it. Under **Updates**, you can prepare all available updates together. Under **Settings → Installer**, you can choose Android's default installer, Shizuku, root, Sui, or a third-party APK installer (a specific app or choose each time). Unavailable Shizuku/Sui brokers are hidden from the choices, and root, Shizuku, or Sui permissions are verified immediately when selected before saving. After updating a module, follow that app's instructions for reloading its target processes. The manager never automatically restarts the device.
 
 For Galaxy Shutter Mute, confirm setup using root, Shizuku, or Sui. After installation succeeds, the manager automatically grants the required system settings permission in the same profile. If the app is already installed and lacks the permission, use **Grant required permission** on its details screen.
 
@@ -43,7 +44,7 @@ When offline, the manager uses the last downloaded catalog. Before the first suc
 
 ## Network access and privacy
 
-The app downloads only the public GitHub catalog, release information, and APKs. GitHub login is not required. Installed-app detection happens on the device; app lists and settings are not uploaded. There are no analytics or ads.
+The app downloads only the public GitHub catalog, release information, and APKs. GitHub login is not required. You can optionally add a personal access token (read access to public repositories) under **Settings → GitHub token** to increase the GitHub API rate limit and parallel check concurrency. Installed-app detection happens on the device; app lists and settings are not uploaded. There are no analytics or ads.
 
 The automatic startup check runs only when at least six hours have passed since the previous completed check. You can disable it in settings. It is not a periodic background polling service. When offline, cached information is shown. When GitHub's rate limit is reached, the app shows when another attempt is possible.
 
