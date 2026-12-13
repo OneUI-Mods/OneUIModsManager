@@ -1,12 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:fontFamily">sans</item>
-        <item name="android:windowActionModeOverlay">true</item>
         <item name="colorPrimary">@color/panel_primary</item>
         <item name="colorOnPrimary">@color/panel_on_primary</item>
         <item name="colorPrimaryContainer">@color/panel_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/panel_on_primary_container</item>
+        <item name="colorSecondary">@color/panel_secondary</item>
+        <item name="colorOnSecondary">@color/panel_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/panel_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/panel_on_secondary_container</item>
+        <item name="colorTertiary">@color/panel_tertiary</item>
+        <item name="colorOnTertiary">@color/panel_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/panel_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/panel_on_tertiary_container</item>
+        <item name="colorError">@color/panel_error</item>
+        <item name="colorOnError">@color/panel_on_error</item>
+        <item name="colorErrorContainer">@color/panel_error_container</item>
+        <item name="colorOnErrorContainer">@color/panel_on_error_container</item>
+        <item name="android:colorBackground">@color/panel_background</item>
+        <item name="colorSurface">@color/panel_surface</item>
+        <item name="colorOnSurface">@color/panel_on_surface</item>
+        <item name="colorSurfaceVariant">@color/panel_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/panel_on_surface_variant</item>
+        <item name="colorOutline">@color/panel_outline</item>
+        <item name="colorOutlineVariant">@color/panel_outline_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/panel_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/panel_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/panel_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/panel_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/panel_surface_container_highest</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowActionModeOverlay">true</item>
     </style>
 
     <!-- Wrapping contexts that select Material 3 component variants for programmatic views. -->

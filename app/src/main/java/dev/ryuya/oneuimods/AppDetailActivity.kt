@@ -22,6 +22,7 @@ import androidx.core.widget.NestedScrollView
 import com.google.android.material.R as MR
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.textview.MaterialTextView
 import java.util.List
@@ -38,6 +39,7 @@ class AppDetailActivity : InstallerActivity() {
     private var downloadProgress: MaterialTextView? = null
 
     public override fun onCreate(saved: Bundle?) {
+        DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(saved)
         app = state!!.find(getIntent().getStringExtra("repo"))
         if (app == null) {

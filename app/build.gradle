@@ -28,8 +28,8 @@ android {
         applicationId 'dev.ryuya.oneuimods'
         minSdk 35
         targetSdk 37
-        versionCode 27
-        versionName '0.2.23'
+        versionCode 28
+        versionName '0.2.24'
     }
     androidResources {
         // 対応ロケール（英語・日本語）のみを APK に収録する

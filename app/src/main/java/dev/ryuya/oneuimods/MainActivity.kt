@@ -24,6 +24,7 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -63,6 +64,7 @@ class MainActivity : InstallerActivity() {
     private val fallbackIcons = HashSet<String?>()
 
     public override fun onCreate(saved: Bundle?) {
+        DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(saved)
         if (saved != null) {
             search = saved.getString("search", "")

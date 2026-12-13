@@ -1,7 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="panel_primary">#CDBDFF</color>
-    <color name="panel_on_primary">#35245E</color>
-    <color name="panel_primary_container">#4C3B75</color>
-    <color name="panel_on_primary_container">#E9DDFF</color>
+    <color name="panel_primary">#ADC6FF</color>
+    <color name="panel_on_primary">#002D6F</color>
+    <color name="panel_primary_container">#0B44A3</color>
+    <color name="panel_on_primary_container">#DCE6FF</color>
+    <color name="panel_secondary">#BBC6E4</color>
+    <color name="panel_on_secondary">#253048</color>
+    <color name="panel_secondary_container">#3B4760</color>
+    <color name="panel_on_secondary_container">#D7E2FF</color>
+    <color name="panel_tertiary">#A6CCE3</color>
+    <color name="panel_on_tertiary">#093448</color>
+    <color name="panel_tertiary_container">#254B60</color>
+    <color name="panel_on_tertiary_container">#C2E8FF</color>
+    <color name="panel_error">#FFB4AB</color>
+    <color name="panel_on_error">#690005</color>
+    <color name="panel_error_container">#93000A</color>
+    <color name="panel_on_error_container">#FFDAD6</color>
+    <color name="panel_background">#111318</color>
+    <color name="panel_surface">#111318</color>
+    <color name="panel_on_surface">#E2E2E9</color>
+    <color name="panel_surface_variant">#444752</color>
+    <color name="panel_on_surface_variant">#C4C6D2</color>
+    <color name="panel_outline">#8E909C</color>
+    <color name="panel_outline_variant">#444752</color>
+    <color name="panel_surface_container_lowest">#0C0E13</color>
+    <color name="panel_surface_container_low">#191C22</color>
+    <color name="panel_surface_container">#1D2026</color>
+    <color name="panel_surface_container_high">#282A31</color>
+    <color name="panel_surface_container_highest">#33353D</color>
 </resources>
