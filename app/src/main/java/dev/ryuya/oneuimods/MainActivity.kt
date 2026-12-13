@@ -64,7 +64,7 @@ class MainActivity : InstallerActivity() {
     private val fallbackIcons = HashSet<String?>()
 
     public override fun onCreate(saved: Bundle?) {
-        DynamicColors.applyToActivityIfAvailable(this)
+        if (isMaterialYouEnabled(this)) DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(saved)
         if (saved != null) {
             search = saved.getString("search", "")
@@ -277,6 +277,10 @@ class MainActivity : InstallerActivity() {
         Ui.footnote(this, page, getString(R.string.network_note), 10)
         Ui.footnote(this, page, getString(R.string.permissions_note), 8)
 
+        Ui.section(this, page, getString(R.string.material_you_appearance), 28)
+        val appearance = Ui.group(this, page, 0)
+        layoutInflater.inflate(R.layout.material_you, appearance, true)
+        bindMaterialYou(appearance)
         Ui.section(this, page, getString(R.string.about), 28)
         val about = Ui.group(this, page, 0)
         note(about, getString(R.string.version_label, BuildConfig.VERSION_NAME), true)

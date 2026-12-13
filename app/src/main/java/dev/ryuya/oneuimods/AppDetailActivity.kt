@@ -39,7 +39,7 @@ class AppDetailActivity : InstallerActivity() {
     private var downloadProgress: MaterialTextView? = null
 
     public override fun onCreate(saved: Bundle?) {
-        DynamicColors.applyToActivityIfAvailable(this)
+        if (isMaterialYouEnabled(this)) DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(saved)
         app = state!!.find(getIntent().getStringExtra("repo"))
         if (app == null) {
