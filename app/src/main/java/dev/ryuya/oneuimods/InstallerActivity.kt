@@ -15,10 +15,11 @@ import java.util.ArrayList
 import kotlin.jvm.JvmField
 import rikka.shizuku.Shizuku
 
-/* Installation is sequential, user-confirmed, and rechecks the local APK before sharing it. */
+/* インストールは順番に進め、インストーラーに渡す前に端末上の APK を再検証する。 */
 abstract class InstallerActivity : AppCompatActivity() {
     @JvmField protected var state: ManagerState? = null
     private val queue: ArrayDeque<String?> = ArrayDeque<String?>()
+    private var pendingNextInstall: Runnable? = null
     private var autoRepo: String = ""
     private var installRepo: String = ""
     private var permissionRepo: String = ""
@@ -104,6 +105,7 @@ abstract class InstallerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        cancelPendingNextInstall()
         Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
         super.onDestroy()
     }
@@ -161,13 +163,31 @@ abstract class InstallerActivity : AppCompatActivity() {
     }
 
     protected fun installPrepared(repos: MutableList<String?>) {
+        cancelPendingNextInstall()
         queue.clear()
         repos
             .stream()
             .filter { r: String? -> r != "OneUIModsManager" }
             .forEach { repo: String? -> queue.add(repo) }
         if (repos.contains("OneUIModsManager")) queue.add("OneUIModsManager")
-        if (!queue.isEmpty()) install(queue.peek()!!)
+        queue.peek()?.let { install(it) }
+    }
+
+    private fun cancelPendingNextInstall() {
+        pendingNextInstall?.let { state?.main?.removeCallbacks(it) }
+        pendingNextInstall = null
+    }
+
+    private fun scheduleNextQueuedInstall() {
+        cancelPendingNextInstall()
+        val manager = state ?: return
+        val next = queue.peek() ?: return
+        val runnable = Runnable {
+            pendingNextInstall = null
+            if (!isFinishing && !isDestroyed && queue.peek() == next) install(next)
+        }
+        pendingNextInstall = runnable
+        manager.main.postDelayed(runnable, 250)
     }
 
     protected fun install(repo: String) {
@@ -380,7 +400,7 @@ abstract class InstallerActivity : AppCompatActivity() {
                 } else {
                     Toast.makeText(this, getString(R.string.installer_installed, app.title), Toast.LENGTH_SHORT).show()
                     if (queue.peek() == repo) queue.remove()
-                    queue.peek()?.let { next -> manager.main.postDelayed({ install(next) }, 250) }
+                    scheduleNextQueuedInstall()
                 }
             }
         }
@@ -476,7 +496,7 @@ abstract class InstallerActivity : AppCompatActivity() {
                 } else {
                     Toast.makeText(this, R.string.shutter_granted, Toast.LENGTH_SHORT).show()
                     if (install && queue.peek() == repo) queue.remove()
-                    queue.peek()?.let { next -> manager.main.postDelayed({ install(next) }, 250) }
+                    scheduleNextQueuedInstall()
                 }
             }
         }
@@ -506,8 +526,7 @@ abstract class InstallerActivity : AppCompatActivity() {
             }
             installRepo = ""
             refreshView()
-            if (success && !queue.isEmpty())
-                state!!.main.postDelayed(Runnable { install(queue.peek()!!) }, 250)
+            if (success) scheduleNextQueuedInstall()
         }
     }
 

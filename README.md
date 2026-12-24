@@ -18,7 +18,7 @@ ManagerはAndroid 15以降で使えます。root・Vectorは不要です。各�
 
 ## 導入と更新
 
-[GitHub Releases](https://github.com/OneUI-Mods/OneUIModsManager/releases)から署名済みの`*-release.apk`をインストールしてください。Managerの`v0.2.25`は安定版です。OneUI-Modsの多くのアプリも安定版を中心に配布しています。
+[GitHub Releases](https://github.com/OneUI-Mods/OneUIModsManager/releases)から署名済みの`*-release.apk`をインストールしてください。Managerの`v0.2.26`は安定版です。OneUI-Modsの多くのアプリも安定版を中心に配布しています。
 
 [OneUI Mods専用F-Droidリポジトリ](https://oneui-mods.github.io/fdroid/)は、GitHub版と同じ署名のAPKを配布するミラーです。同期に時間がかかる場合があるため、最新版をいち早く入手するにはOneUI Mods Managerまたは各アプリのGitHub Releasesをご利用ください。
 

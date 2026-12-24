@@ -16,15 +16,20 @@ import java.nio.file.StandardCopyOption
 import java.util.LinkedHashSet
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.regex.Pattern
 
-/* User-initiated foreground downloads. Installation always uses Android's confirmation UI. */
+/* ユーザーが開始したダウンロードをフォアグラウンドで実行する。 */
 class DownloadService : Service() {
     private val worker: ExecutorService? = Executors.newSingleThreadExecutor()
     private val canceled: AtomicBoolean = AtomicBoolean()
     private var state: ManagerState? = null
+
+    // 以下の状態はメインスレッドでのみ読み書きする。
     private var running: Boolean = false
+    private var destroyed: Boolean = false
+    private var latestStartId: Int = 0
 
     override fun onCreate() {
         super.onCreate()
@@ -40,59 +45,89 @@ class DownloadService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, id: Int): Int {
+        latestStartId = id
         if (intent == null) {
-            stopSelf()
+            if (!running) stopSelf(latestStartId)
             return Service.START_NOT_STICKY
         }
         if ("cancel" == intent.getAction()) {
             canceled.set(true)
+            if (!running) stopSelf(latestStartId)
             return Service.START_NOT_STICKY
         }
-        if (running) return Service.START_NOT_STICKY
+        val currentState = state!!
+        if (running) {
+            val title = currentState.find(currentState.downloadRepo)?.title ?: getString(R.string.preparing)
+            startForeground(
+                DownloadService.NOTICE,
+                notification(title, currentState.downloadPercent)!!,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+            )
+            return Service.START_NOT_STICKY
+        }
         running = true
         canceled.set(false)
-        state!!.downloading = true
-        state!!.downloadError = ""
+        currentState.downloading = true
+        currentState.downloadPercent = 0
+        currentState.downloadError = ""
         startForeground(
             DownloadService.NOTICE,
             notification(getString(R.string.preparing), 0)!!,
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )
         val requested = intent.getStringArrayListExtra("repos")
-        worker!!.execute(
-            Runnable {
+        try {
+            worker!!.execute {
                 try {
-                    if (requested != null)
-                        for (repo in LinkedHashSet<String?>(requested)) {
-                            if (canceled.get()) break
-                            val app = state!!.find(repo)
-                            if (app == null) continue
-                            val release = state!!.release(app)
-                            if (release == null || ReadyStore.read(this, app) != null) continue
-                            state!!.downloadRepo = repo!!
-                            state!!.downloadPercent = 0
-                            state!!.notifyChanged()
-                            try {
-                                download(app, release)
-                            } catch (rejected: ApkVerifier.Rejected) {
-                                state!!.downloadError = rejected.reason
-                                break
-                            } catch (failed: Exception) {
-                                state!!.downloadError =
-                                    if (canceled.get()) "canceled" else "network"
-                                break
-                            }
+                    if (requested == null) return@execute
+                    for (repo in LinkedHashSet<String?>(requested)) {
+                        if (canceled.get()) break
+                        if (repo == null) continue
+                        val app = currentState.find(repo) ?: continue
+                        val release = currentState.release(app) ?: continue
+                        if (ReadyStore.read(this, app) != null) continue
+                        postDownloadUpdate {
+                            it.downloadRepo = repo
+                            it.downloadPercent = 0
+                            it.notifyChanged()
                         }
+                        try {
+                            download(app, release)
+                        } catch (rejected: ApkVerifier.Rejected) {
+                            postDownloadUpdate { it.downloadError = rejected.reason }
+                            break
+                        } catch (failed: Exception) {
+                            val error = if (canceled.get()) "canceled" else "network"
+                            postDownloadUpdate { it.downloadError = error }
+                            break
+                        }
+                    }
                 } finally {
-                    state!!.downloading = false
-                    state!!.downloadRepo = ""
-                    state!!.notifyChanged()
-                    stopForeground(Service.STOP_FOREGROUND_REMOVE)
-                    stopSelf()
+                    currentState.main.post { finishDownload(currentState) }
                 }
-            },
-        )
+            }
+        } catch (_: RejectedExecutionException) {
+            finishDownload(currentState)
+        }
         return Service.START_NOT_STICKY
+    }
+
+    // 破棄されたサービスのワーカーから新しいダウンロードの表示を上書きしない。
+    private fun postDownloadUpdate(update: (ManagerState) -> Unit) {
+        val currentState = state!!
+        currentState.main.post {
+            if (!destroyed) update(currentState)
+        }
+    }
+
+    private fun finishDownload(currentState: ManagerState) {
+        if (destroyed) return
+        running = false
+        currentState.downloading = false
+        currentState.downloadRepo = ""
+        currentState.notifyChanged()
+        stopForeground(Service.STOP_FOREGROUND_REMOVE)
+        stopSelf(latestStartId)
     }
 
     @Throws(Exception::class)
@@ -134,13 +169,13 @@ class DownloadService : Service() {
                         val now = SystemClock.elapsedRealtime()
                         if (now - last > 250) {
                             last = now
-                            state!!.downloadPercent = (total * 100 / expectedSize).toInt()
-                            state!!.notifyChanged()
-                            getSystemService<NotificationManager?>(NotificationManager::class.java)
-                                ?.notify(
-                                    DownloadService.NOTICE,
-                                    notification(app.title, state!!.downloadPercent),
-                                )
+                            val percent = (total * 100 / expectedSize).toInt()
+                            postDownloadUpdate {
+                                it.downloadPercent = percent
+                                it.notifyChanged()
+                                getSystemService<NotificationManager?>(NotificationManager::class.java)
+                                    ?.notify(DownloadService.NOTICE, notification(app.title, percent))
+                            }
                         }
                     }
                     if (total != expectedSize) throw ApkVerifier.Rejected("size")
@@ -192,7 +227,16 @@ class DownloadService : Service() {
     }
 
     override fun onDestroy() {
+        destroyed = true
         canceled.set(true)
+        if (running) {
+            running = false
+            state?.let {
+                it.downloading = false
+                it.downloadRepo = ""
+                it.notifyChanged()
+            }
+        }
         worker!!.shutdown()
         super.onDestroy()
     }

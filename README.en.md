@@ -18,7 +18,7 @@ Manager runs on Android 15 or later without root or Vector. Check each app’s R
 
 ## Installation and updates
 
-Install the signed `*-release.apk` from [GitHub Releases](https://github.com/OneUI-Mods/OneUIModsManager/releases). Manager `v0.2.25` is a stable release. Many other OneUI-Mods apps also publish primarily stable releases.
+Install the signed `*-release.apk` from [GitHub Releases](https://github.com/OneUI-Mods/OneUIModsManager/releases). Manager `v0.2.26` is a stable release. Many other OneUI-Mods apps also publish primarily stable releases.
 
 The [OneUI Mods F-Droid repository](https://oneui-mods.github.io/fdroid/) mirrors APKs with their original GitHub release signatures. The mirror may take time to sync. For the latest releases as soon as they’re available, use OneUI Mods Manager or each app’s GitHub Releases.
 

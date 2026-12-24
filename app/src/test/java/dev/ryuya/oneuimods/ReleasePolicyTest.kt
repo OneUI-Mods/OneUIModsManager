@@ -1,6 +1,7 @@
 package dev.ryuya.oneuimods
 
 import java.util.List
+import java.util.OptionalInt
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -31,6 +32,18 @@ class ReleasePolicyTest {
     fun ranksPrereleasesAndNumericSuffixes() {
         assertTrue(VersionOrder.compare("1.0.0", "1.0.0-beta.12")!!.orElseThrow() > 0)
         assertTrue(VersionOrder.compare("1.0.0-beta.12", "1.0.0-beta.2")!!.orElseThrow() > 0)
+    }
+
+    @Test
+    fun missingVersionNamesCannotBeCompared() {
+        assertEquals(OptionalInt.empty(), VersionOrder.compare(null, "1.0.0"))
+        assertEquals(OptionalInt.empty(), VersionOrder.compare("1.0.0", null))
+        assertEquals(OptionalInt.empty(), VersionOrder.compare(null, null))
+    }
+
+    @Test
+    fun missingInstalledNameDoesNotSuggestUpdateWithoutReleaseCode() {
+        assertFalse(ReleasePolicy.update(1, null, release("1.0.0", 0, false)))
     }
 
     @Test

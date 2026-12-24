@@ -19,9 +19,11 @@
         <package android:name="dev.ryuya.galaxyreload"/>
         <package android:name="dev.ryuya.galaxyservicepanel"/>
         <package android:name="dev.ryuya.galaxysettingstools"/>
+        <package android:name="dev.ryuya.galleryonedrive"/>
         <package android:name="dev.ryuya.homepodbridge"/>
         <package android:name="dev.ryuya.installoptimization"/>
         <package android:name="dev.ryuya.oneuihometweaks"/>
+        <package android:name="dev.ryuya.packageinstallercompat"/>
         <package android:name="dev.ryuya.simejiclean"/>
         <package android:name="dev.ryuya.sleepstore"/>
         <package android:name="dev.ryuya.vectorbroadcastguard"/>
@@ -36,6 +38,7 @@
         <package android:name="net.ryuya_dev.galaxyreload"/>
         <package android:name="net.ryuya_dev.galaxyservicepanel"/>
         <package android:name="net.ryuya_dev.galaxysettingstools"/>
+        <package android:name="net.ryuya_dev.galleryonedrive"/>
         <package android:name="net.ryuya_dev.homepodbridge"/>
         <package android:name="net.ryuya_dev.installoptimization"/>
         <package android:name="net.ryuya_dev.oneuihometweaks"/>
