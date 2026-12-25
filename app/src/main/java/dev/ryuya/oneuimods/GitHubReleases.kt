@@ -25,7 +25,7 @@ object GitHubReleases {
                 val name = a.getString("name")
                 val url = a.getString("browser_download_url")
                 if (!ReleasePolicy.downloadUrl(app.repo, url)) continue
-                val asset = Release.Asset(name, url, a.optString("digest", ""), a.getLong("size"))
+                val asset = Release.Asset(name, url, a.optString("digest", ""), a.getLong("size"), a.optLong("id"))
                 val lower = name.lowercase()
                 if (
                     lower.endsWith(".apk") &&
@@ -51,7 +51,7 @@ object GitHubReleases {
                     sums,
                     metadata,
                     0,
-                    tag.replaceFirst("^[vV]".toRegex(), ""),
+                    if (tag.startsWith("v", ignoreCase = true)) tag.drop(1) else tag,
                 )
             )
         }

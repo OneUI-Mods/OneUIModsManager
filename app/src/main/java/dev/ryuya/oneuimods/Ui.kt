@@ -1,5 +1,6 @@
 package dev.ryuya.oneuimods
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -33,11 +34,7 @@ import com.google.android.material.textview.MaterialTextView
 import kotlin.jvm.JvmStatic
 import kotlin.math.max
 
-/*
- * Shared "ledger" design language for the sister manager apps: flat pages on the surface colour,
- * inset grouped lists with hairline dividers instead of one card per item, primary-coloured
- * section labels, and small tonal status pills that carry meaning through colour and text.
- */
+/* 関連アプリで共通のリスト、見出し、状態表示を提供する。 */
 object Ui {
     const val TONE_NEUTRAL = 0
     const val TONE_ACCENT = 1
@@ -100,7 +97,7 @@ object Ui {
         return root
     }
 
-    /* Kept for other screens; harmonised with the grouped-list surfaces. */
+    /* 他の画面でもグループ表示と同じ背景を使う。 */
     @JvmStatic
     fun card(c: Context, parent: LinearLayout, primary: Boolean): LinearLayout {
         val card = MaterialCardView(c)
@@ -119,7 +116,7 @@ object Ui {
         return body
     }
 
-    /* One rounded container holding many rows; returns the row container. */
+    /* 複数行をまとめる角丸のコンテナを返す。 */
     @JvmStatic
     fun group(c: Context, parent: LinearLayout, top: Int): LinearLayout {
         val card = MaterialCardView(c)
@@ -144,11 +141,7 @@ object Ui {
         parent.addView(d, LayoutParams(-1, -2))
     }
 
-    /*
-     * Tappable settings row inside a group: body-large title, an optional supporting line
-     * (returned, initially hidden) and a trailing chevron. At least 56dp tall; the whole row
-     * is the touch target and TalkBack reads title and supporting line together.
-     */
+    /* 設定行は高さを 56dp 以上に保ち、行全体をタップ対象にする。TalkBack では見出しと補足文をまとめて読み上げる。 */
     @JvmStatic
     fun navRow(
         c: Context,
@@ -189,7 +182,7 @@ object Ui {
         return supporting
     }
 
-    /* Explanatory text that sits under a group, aligned with the group's row text. */
+    /* グループの下に置く説明文を行内のテキスト位置に揃える。 */
     @JvmStatic
     fun footnote(c: Context, parent: LinearLayout, text: CharSequence?, top: Int): MaterialTextView {
         val v = MaterialTextView(c)
@@ -204,7 +197,7 @@ object Ui {
         return v
     }
 
-    /* Small primary-coloured label that introduces a group. */
+    /* グループの見出しにはテーマの主色を使う。 */
     @JvmStatic
     fun section(c: Context, parent: LinearLayout, title: CharSequence?, top: Int): MaterialTextView {
         val v = MaterialTextView(c)
@@ -212,7 +205,7 @@ object Ui {
         v.setTextAppearance(MR.style.TextAppearance_Material3_LabelLarge)
         v.setTextColor(color(c, androidx.appcompat.R.attr.colorPrimary))
         v.setAccessibilityHeading(true)
-        // Aligned with the text column of the rows below, so labels, rows and footnotes share one edge.
+        // 見出し、行、脚注の左端を揃える。
         v.setPadding(Ui.dp(c, 16), 0, Ui.dp(c, 16), 0)
         val p = LayoutParams(-1, -2)
         p.topMargin = Ui.dp(c, top)
@@ -239,7 +232,7 @@ object Ui {
             else -> MR.attr.colorOnSurfaceVariant
         }
 
-    /* Pill-shaped status label. Text always states the meaning; colour only reinforces it. */
+    /* 色だけに依存せず、状態を必ず文字で伝える。 */
     @JvmStatic
     fun badge(c: Context, text: CharSequence?, tone: Int): MaterialTextView {
         val v = MaterialTextView(c)
@@ -251,7 +244,7 @@ object Ui {
         return v
     }
 
-    /* Rounded tonal block for inline errors and migration guidance. */
+    /* エラーや移行案内を表示する角丸の領域。 */
     @JvmStatic
     fun notice(c: Context, tone: Int): LinearLayout {
         val v = Ui.vertical(c)
@@ -260,7 +253,7 @@ object Ui {
         return v
     }
 
-    /* App icon; the monochrome fallback sits on a tinted tile so it reads in light and dark. */
+    /* 代替アイコンには明暗両テーマで見やすい背景色を付ける。 */
     @JvmStatic
     fun icon(c: Context, picture: Drawable?, fallback: Boolean, size: Int): ImageView {
         val v = ImageView(c)
@@ -312,7 +305,7 @@ object Ui {
         return v
     }
 
-    /* Secondary emphasis: filled with the secondary container colour. */
+    /* 補助操作のボタンには副色の背景を使う。 */
     @JvmStatic
     fun tonal(c: Context, text: Int): MaterialButton {
         val v = MaterialButton(ContextThemeWrapper(c, R.style.ThemeOverlay_Mods_TonalButton))
@@ -325,6 +318,7 @@ object Ui {
     fun error(c: Context, code: String?): String {
         val id: Int =
             when (code) {
+                "storage" -> R.string.error_storage
                 "hash" -> R.string.error_hash
                 "signature" -> R.string.error_signature
                 "package" -> R.string.error_package
@@ -339,13 +333,25 @@ object Ui {
         return c.getString(id)
     }
 
-    @JvmStatic
-    fun browse(c: Context, url: String) {
-        if (!url.startsWith("https://github.com/OneUI-Mods/")) return
+    fun launch(
+        activity: Activity,
+        intent: Intent?,
+        request: Int? = null,
+        failed: () -> Unit = { Toast.makeText(activity, R.string.app_missing, Toast.LENGTH_SHORT).show() },
+    ) {
         try {
-            c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (missing: ActivityNotFoundException) {
-            Toast.makeText(c, R.string.app_missing, Toast.LENGTH_SHORT).show()
+            if (intent == null) return failed()
+            if (request == null) activity.startActivity(intent)
+            else activity.startActivityForResult(intent, request)
+        } catch (_: ActivityNotFoundException) {
+            failed()
+        } catch (_: SecurityException) {
+            failed()
         }
+    }
+
+    fun browse(activity: Activity, url: String) {
+        if (!url.startsWith("https://github.com/OneUI-Mods/")) return
+        launch(activity, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     }
 }

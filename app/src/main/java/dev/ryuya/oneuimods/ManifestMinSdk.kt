@@ -6,7 +6,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.zip.ZipFile
 
-/** Reads the compiled manifest's SDK attribute when Android's package parser returns no result. */
+/** Android がパッケージ情報を取得できない場合に、バイナリ形式のマニフェストから最小 SDK を読む。 */
 internal object ManifestMinSdk {
     private const val MAX_MANIFEST_BYTES = 1024 * 1024
     private const val XML = 0x0003

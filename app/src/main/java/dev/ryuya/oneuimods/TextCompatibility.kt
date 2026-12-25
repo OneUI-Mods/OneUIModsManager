@@ -1,7 +1,10 @@
 package dev.ryuya.oneuimods
 
-/** Preserve pre-migration text behavior using Kotlin whitespace and Regex operations. */
+/** 移行前の空白判定と分割の挙動を保つ。 */
 internal object TextCompatibility {
+    private val dot = Regex("\\.")
+    private val lineBreak = Regex("\\R")
+
     private fun isWhitespace(char: Char): Boolean =
         char.isWhitespace() && char != '\u00a0' && char != '\u2007' && char != '\u202f'
 
@@ -10,8 +13,12 @@ internal object TextCompatibility {
     fun isBlank(value: CharSequence): Boolean = value.all { isWhitespace(it) }
 
     fun split(value: String, regex: String): Array<String> {
-        // Compile even for empty input so malformed expressions still fail as before.
-        val separator = Regex(regex)
+        // 空の入力でも不正な式を検出する。頻出する固定の区切りは再利用する。
+        val separator = when (regex) {
+            "\\." -> dot
+            "\\R" -> lineBreak
+            else -> Regex(regex)
+        }
         if (value.isEmpty()) return arrayOf("")
         val parts = separator.split(value)
         val first = separator.find(value)

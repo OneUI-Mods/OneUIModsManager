@@ -13,13 +13,15 @@ data class PackageMigration(val previousPackage: String, val firstVersion: Strin
     }
 
     companion object {
+        private val versionFormat = Regex("[0-9]+[.][0-9]+[.][0-9]+")
+
         fun parse(value: JSONObject?, current: String): PackageMigration? {
             if (value == null) return null
             val previous = value.getString("packageName")
             val first = value.getString("firstVersion")
             if (!current.startsWith("net.ryuya_dev.") ||
                 previous != "dev.ryuya." + current.removePrefix("net.ryuya_dev.") ||
-                !first.matches(Regex("[0-9]+[.][0-9]+[.][0-9]+"))) {
+                !first.matches(versionFormat)) {
                 throw JSONException("Invalid package migration")
             }
             return PackageMigration(previous, first)

@@ -39,6 +39,28 @@ internal object InstallerPreference {
         val label: String = "",
     )
 
+    /** 設定変更はメインスレッドで受け付け、遅れて返った古い権限確認を無視する。 */
+    class Selection {
+        private var generation = 0
+        fun begin(): Int = ++generation
+        fun current(request: Int): Boolean = request == generation
+    }
+
+    class SummaryCache {
+        private var previous: Config? = null
+        private var label = ""
+
+        fun invalidate() { previous = null }
+
+        fun resolve(config: Config, lookup: () -> String): String {
+            if (previous != config) {
+                label = lookup()
+                previous = config
+            }
+            return label
+        }
+    }
+
     fun read(prefs: SharedPreferences): Config {
         val mode = Mode.fromId(prefs.getString(KEY_MODE, Mode.DEFAULT.id))
         if (mode != Mode.EXTERNAL) return Config(mode = mode)

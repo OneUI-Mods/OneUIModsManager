@@ -19,6 +19,8 @@ if listed != runtime:
 for item in items:
     if not (assets / item["asset"]).is_file():
         raise SystemExit("Missing license file: " + item["asset"])
+    if "commonAsset" in item and not (assets / item["commonAsset"]).is_file():
+        raise SystemExit("Missing shared license file: " + item["commonAsset"])
     notice = item.get("notice", "")
     if notice.startswith("legal/") and not (assets / notice).is_file():
         raise SystemExit("Missing attribution file: " + notice)

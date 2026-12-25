@@ -1,12 +1,10 @@
 package dev.ryuya.oneuimods
 
 import android.content.Context
-import kotlin.jvm.JvmStatic
 
 object AppStatus {
-    @JvmStatic
-    fun label(c: Context, state: ManagerState, app: AppEntry): String? {
-        if (ReadyStore.read(c, app) != null) return c.getString(R.string.ready)
+    internal fun label(c: Context, state: ManagerState, app: AppEntry, ready: ReadyStore.Ready?): String {
+        if (ready != null) return c.getString(R.string.ready)
         if (state.downloading && state.downloadRepo == app.repo)
             return c.getString(R.string.downloading)
         val installed = InstalledApp.read(c, app)

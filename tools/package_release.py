@@ -100,6 +100,8 @@ def main():
             "oneuimods-release",
             "--ks-pass",
             "file:" + str(signing / "password"),
+            "--v1-signing-enabled",
+            "false",
             "--debuggable-apk-permitted",
             "false",
             "--out",

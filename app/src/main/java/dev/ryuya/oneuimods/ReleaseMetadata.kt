@@ -4,15 +4,14 @@ import android.content.Context
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
-import java.util.ArrayList
-import java.util.HashSet
 import java.util.HexFormat
-import java.util.List
 import kotlin.jvm.JvmStatic
 import org.json.JSONObject
 
-/* Optional, APK-derived release information. Never requires a catalog edit for a new version. */
+/* APK から取得した追加情報でリリースの比較精度を上げる。 */
 object ReleaseMetadata {
+    private val buildNumber = Regex("[1-9][0-9]{0,18}")
+
     @JvmStatic
     fun apply(
         app: AppEntry,
@@ -22,84 +21,70 @@ object ReleaseMetadata {
         code: Long,
         version: String,
         sha: String,
-    ): Release? {
+    ): Release {
+        val asset = requireNotNull(release.apk)
         require(
-            !(!app.packageName.equals(pkg) ||
-                !release.apk!!.name.equals(apk) ||
-                code <= 0 ||
-                TextCompatibility.isBlank(version) ||
-                version.length > 200 ||
-                !sha.matches("[a-fA-F0-9]{64}".toRegex()))
-        ) {
-            "Metadata does not match the release APK"
-        }
-        val apiDigest = release.apk!!.digest
-        require(
-            !(apiDigest!!.startsWith("sha256:") &&
-                !apiDigest!!.substring(7).equals(sha, ignoreCase = true))
-        ) {
+            app.packageName == pkg && asset.name == apk && code > 0 &&
+                !TextCompatibility.isBlank(version) && version.length <= 200 &&
+                ReleasePolicy.sha256.matches(sha)
+        ) { "Metadata does not match the release APK" }
+        val apiDigest = asset.digest.orEmpty()
+        require(!apiDigest.startsWith("sha256:") || apiDigest.substring(7).equals(sha, ignoreCase = true)) {
             "APK digest mismatch"
         }
-        return Release(
-            release.tag,
-            release.name,
-            release.notes,
-            release.pageUrl,
-            release.published,
-            release.preview,
-            Release.Asset(apk, release.apk!!.url, "sha256:" + sha, release.apk!!.size),
-            release.checksums,
-            release.metadata,
-            code,
-            version,
-        )
+        return release.copy(apk = asset.copy(digest = "sha256:$sha"), versionCode = code, versionName = version)
     }
 
-    @JvmStatic
-    fun load(
+    internal data class Feed(
+        val candidates: ReleasePolicy.Candidates,
+        val pending: Set<Release>,
+        val releases: List<Release?>,
+    )
+
+    internal fun load(
         context: Context,
         app: AppEntry,
-        releases: MutableList<Release?>,
+        releases: List<Release?>,
         online: Boolean,
-    ): MutableList<Release?>? {
-        // Fetch at most the stable and preview candidates, rather than downloading every old
-        // release.
-        val candidates = HashSet<Release?>()
-        candidates.add(ReleasePolicy.choose(releases, false))
-        candidates.add(ReleasePolicy.choose(releases, true))
-        val result = ArrayList<Release?>()
-        for (release in releases) {
-            var enriched: Release? = release
-            if (candidates.contains(release) && release!!.metadata != null) {
-                try {
-                    enriched = ReleaseMetadata.read(context, app, release!!, online)
-                } catch (unavailable: Exception) {
-                    // Old releases and unavailable/invalid metadata retain the tag-based
-                    // comparison.
-                }
+        unchanged: Feed? = null,
+    ): Feed = enrich(releases, app.migration, unchanged) { read(context, app, it, online) }
+
+    /** 一覧が HTTP 304 の場合も、前回取得できなかった候補の追加情報だけを再試行する。 */
+    internal fun enrich(
+        releases: List<Release?>,
+        migration: PackageMigration?,
+        unchanged: Feed?,
+        fetch: (Release) -> Release,
+    ): Feed {
+        if (unchanged != null && unchanged.pending.isEmpty()) return unchanged
+        val base = unchanged?.releases ?: releases
+        val selected = unchanged?.candidates ?: ReleasePolicy.candidates(base, migration)
+        val targets = unchanged?.pending ?: setOfNotNull(selected.stable, selected.inclusive)
+        val pending = mutableSetOf<Release>()
+        var changed = false
+        val result = base.map { release ->
+            if (release == null || release.metadata == null || release !in targets) return@map release
+            try {
+                fetch(release).also { changed = true }
+            } catch (_: Exception) {
+                pending.add(release)
+                release
             }
-            result.add(enriched)
         }
-        return List.copyOf<Release?>(result)
+        val candidates = if (changed) ReleasePolicy.candidates(result, migration) else selected
+        return Feed(candidates, pending, if (pending.isEmpty()) emptyList() else result)
     }
 
     @JvmStatic
     @Throws(Exception::class)
-    private fun read(context: Context, app: AppEntry, release: Release, online: Boolean): Release? {
-        val asset = release.metadata
-        require(
-            !(!ReleasePolicy.downloadUrl(app.repo, asset!!.url) ||
-                asset!!.size < 1 ||
-                asset!!.size > 16384)
-        ) {
+    private fun read(context: Context, app: AppEntry, release: Release, online: Boolean): Release {
+        val asset = requireNotNull(release.metadata)
+        require(ReleasePolicy.downloadUrl(app.repo, asset.url) && asset.size in 1..16384) {
             "Invalid metadata asset"
         }
-        val key =
-            ReleaseMetadata.hash(
-                (asset!!.url + "\n" + asset!!.digest).toByteArray(StandardCharsets.UTF_8)
-            )
-        val cache = File(context.getFilesDir(), "metadata-" + key + ".json")
-        if (cache.isFile() && (!online || asset!!.digest!!.startsWith("sha256:"))) {
+        val key = hash((asset.url + "\n" + asset.digest).toByteArray(StandardCharsets.UTF_8))
+        val cache = File(context.filesDir, "metadata-$key.json")
+        if (cache.isFile && (!online || asset.digest.orEmpty().startsWith("sha256:"))) {
             try {
                 return ReleaseMetadata.parse(app, release, Io.read(cache)!!)
             } catch (invalidCache: Exception) {
@@ -107,28 +92,28 @@ object ReleaseMetadata {
             }
         }
         check(online) { "No cached release metadata" }
-        val raw = Network.text(asset!!.url, null, 16384)!!.text
-        val parsed = ReleaseMetadata.parse(app, release, raw!!)
-        Io.write(cache, raw!!)
+        val raw = requireNotNull(Network.text(asset.url, null, 16384)?.text)
+        val parsed = parse(app, release, raw)
+        Io.write(cache, raw)
         return parsed
     }
 
     @JvmStatic
     @Throws(Exception::class)
-    private fun parse(app: AppEntry, release: Release, raw: String): Release? {
+    private fun parse(app: AppEntry, release: Release, raw: String): Release {
         val bytes = raw.toByteArray(StandardCharsets.UTF_8)
         require(bytes.size <= 16384) { "Metadata too large" }
-        val digest = release.metadata!!.digest
+        val digest = release.metadata?.digest.orEmpty()
         require(
-            !(digest!!.startsWith("sha256:") &&
-                !ReleaseMetadata.hash(bytes).equals(digest!!.substring(7), ignoreCase = true))
+            !(digest.startsWith("sha256:") &&
+                !ReleaseMetadata.hash(bytes).equals(digest.substring(7), ignoreCase = true))
         ) {
             "Metadata digest mismatch"
         }
         val value = JSONObject(raw)
         require(value.getInt("schema") == 1) { "Unknown metadata schema" }
         val code = value.get("versionCode").toString()
-        require(code.matches("[1-9][0-9]{0,18}".toRegex())) { "Invalid APK build number" }
+        require(code.matches(buildNumber)) { "Invalid APK build number" }
         return ReleaseMetadata.apply(
             app,
             release,
@@ -142,7 +127,7 @@ object ReleaseMetadata {
 
     @JvmStatic
     @Throws(Exception::class)
-    private fun hash(data: ByteArray?): String? {
+    private fun hash(data: ByteArray): String {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data))
     }
 }

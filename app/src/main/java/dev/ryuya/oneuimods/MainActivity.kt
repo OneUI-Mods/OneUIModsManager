@@ -38,7 +38,7 @@ import java.util.Date
 import java.util.HashMap
 import java.util.HashSet
 
-/* A searchable catalog, a focused update queue, and user-controlled release channels. */
+/* アプリの検索、更新の一括操作、リリースチャンネルの設定を扱う。 */
 class MainActivity : InstallerActivity() {
     private var tabs: SettingsTabs? = null
     private var appList: LinearLayout? = null
@@ -59,7 +59,14 @@ class MainActivity : InstallerActivity() {
     private var search: String = ""
     private var filter: Int = 0
     private var built: Boolean = false
-    private var renderedKey: String = ""
+    private data class RowState(
+        val app: AppEntry, val installed: InstalledApp?, val previous: InstalledApp?,
+        val status: String, val update: Boolean, val ready: Boolean,
+    )
+    private var appRows: List<RowState>? = null
+    private var updateRows: List<RowState>? = null
+    private val installerSummary = InstallerPreference.SummaryCache()
+    private var firstResume = true
     private val icons: MutableMap<String?, Drawable?> = HashMap<String?, Drawable?>()
     private val fallbackIcons = HashSet<String?>()
 
@@ -88,10 +95,18 @@ class MainActivity : InstallerActivity() {
         built = true
         tabs!!.restore()
         refreshView()
-        if (state!!.preferences.getBoolean("auto_check", true)) state!!.refresh(false)
+        window.decorView.post {
+            if (state!!.preferences.getBoolean("auto_check", true)) state!!.refresh(false)
+        }
     }
 
-    /* Presentation helpers: Material 3 type roles, muted secondary text and explicit rhythm. */
+    override fun onResume() {
+        if (!firstResume) installerSummary.invalidate()
+        firstResume = false
+        super.onResume()
+    }
+
+    /* 見出しと補足文の書式、余白を揃える。 */
     private fun style(view: MaterialTextView, appearance: Int, muted: Boolean): MaterialTextView {
         view.setTextAppearance(appearance)
         view.setPadding(0, 0, 0, 0)
@@ -106,7 +121,7 @@ class MainActivity : InstallerActivity() {
     }
 
     private fun buildApps(page: LinearLayout) {
-        // Keep the timestamp readable when large text leaves little room beside the action.
+        // 文字が大きい場合は更新日時とボタンを縦に並べる。
         summary = style(Ui.text(this, "", true), MR.style.TextAppearance_Material3_TitleLarge, false)
         summary!!.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0)
         page.addView(summary, LayoutParams(-1, -2))
@@ -140,7 +155,7 @@ class MainActivity : InstallerActivity() {
         activityMessage!!.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0)
         page.addView(activityMessage, spaced(6))
 
-        // Pill search bar: filled, no outline, hint inside, clear button when typing.
+        // 検索欄は入力時だけ消去ボタンを表示する。
         val field = TextInputLayout(this)
         field.setHintEnabled(false)
         field.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_FILLED)
@@ -169,7 +184,7 @@ class MainActivity : InstallerActivity() {
 
                 override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
                     search = s.toString()
-                    renderLists()
+                    renderApps()
                 }
 
                 override fun afterTextChanged(s: Editable?) {}
@@ -195,7 +210,7 @@ class MainActivity : InstallerActivity() {
                 OnCheckedChangeListener { b: CompoundButton?, on: Boolean ->
                     if (on) {
                         filter = which
-                        renderLists()
+                        renderApps()
                     }
                 },
             )
@@ -207,7 +222,7 @@ class MainActivity : InstallerActivity() {
     }
 
     private fun buildUpdates(page: LinearLayout) {
-        // Action first, then its consequence as a caption: the button is the focus of this page.
+        // 操作ボタンの下に実行内容の説明を置く。
         updatesPanel = Ui.vertical(this)
         batch = Ui.button(this, R.string.download_all, true)
         batch!!.setOnClickListener(
@@ -263,8 +278,7 @@ class MainActivity : InstallerActivity() {
                 android.view.View.OnClickListener { v: View? -> InstallerDialog.show(this, state!!) },
             )
         Ui.footnote(this, page, getString(R.string.installer_note), 10)
-        // Update sources: the one actionable item (token) is a row; the explanations sit below
-        // the group as footnotes so the group itself stays scannable.
+        // トークン設定を行として配置し、その下に説明をまとめる。
         Ui.section(this, page, getString(R.string.network_title), 28)
         val sources = Ui.group(this, page, 0)
         githubTokenStatus =
@@ -305,7 +319,7 @@ class MainActivity : InstallerActivity() {
         Ui.footnote(this, page, getString(R.string.privacy), 10)
     }
 
-    /* Shows the token state under the token row; problems are tinted with the error colour. */
+    /* トークンの問題は設定行の下にエラー色で表示する。 */
     private fun showTokenStatus(status: Int) {
         val v = githubTokenStatus ?: return
         v.setText(status)
@@ -320,7 +334,7 @@ class MainActivity : InstallerActivity() {
         )
     }
 
-    /* A read-only row inside a group. Primary rows use body-large on-surface text. */
+    /* 設定グループ内の読み取り専用の行。 */
     private fun note(parent: LinearLayout, text: String, primary: Boolean) {
         val v =
             style(
@@ -350,7 +364,7 @@ class MainActivity : InstallerActivity() {
         cell.addView(toggle, LayoutParams(-1, -2))
         val caption =
             style(Ui.text(this, getString(note), false), MR.style.TextAppearance_Material3_BodyMedium, true)
-        // Keep the explanation under the label, clear of the switch track.
+        // 説明文がスイッチの下に入り込まないようにする。
         caption.setPadding(0, 0, Ui.dp(this, 64), 0)
         cell.addView(caption, LayoutParams(-1, -2))
         parent.addView(cell, LayoutParams(-1, -2))
@@ -362,27 +376,40 @@ class MainActivity : InstallerActivity() {
         )
     }
 
+    private fun progressText(manager: ManagerState): String = getString(
+        R.string.download_progress,
+        manager.find(manager.downloadRepo)?.title ?: getString(R.string.preparing),
+        manager.downloadPercent,
+    )
+
+    override fun refreshProgress() {
+        val manager = state!!
+        if (!manager.checking && manager.downloading) activityMessage?.text = progressText(manager)
+    }
+
     override fun refreshView() {
         if (!built) return
         val tokenStatus = state!!.gitHubTokenStatus()
         showTokenStatus(tokenStatus)
         val installerConfig = InstallerPreference.read(state!!.preferences)
         installerStatus?.let { v ->
-            v.setText(InstallerPreference.summary(this, installerConfig))
+            v.text = installerSummary.resolve(installerConfig) { InstallerPreference.summary(this, installerConfig) }
             v.setVisibility(View.VISIBLE)
         }
         batchNoteView?.setText(
             if (installerConfig.mode.isPrivileged()) R.string.batch_note_privileged
             else R.string.batch_note,
         )
-        var installed: Int = 0
-        var updates: Int = 0
-        var ready: Int = 0
-        for (app in state!!.apps!!) {
-            if (InstalledApp.read(this, app!!) != null) installed++
-            if (state!!.update(app!!)) updates++
-            if (ReadyStore.read(this, app!!) != null) ready++
+        val manager = state!!
+        val rows = manager.apps.orEmpty().filterNotNull().map { app ->
+            val prepared = ReadyStore.read(this, app)
+            RowState(app, InstalledApp.read(this, app), PackageMigration.previous(this, app),
+                AppStatus.label(this, manager, app, prepared), manager.update(app), prepared != null)
         }
+        val installed = rows.count { it.installed != null }
+        val updates = rows.count { it.update }
+        val ready = rows.count { it.ready }
+        val remaining = rows.count { it.update && !it.ready }
         summary!!.setText(getString(R.string.overview, installed, updates))
         val checked = state!!.preferences.getLong("last_check", 0)
         lastCheck!!.setText(
@@ -401,77 +428,65 @@ class MainActivity : InstallerActivity() {
         var message: String = ""
         if (state!!.checking)
             message = getString(R.string.checking, state!!.completed, state!!.apps!!.size)
-        else if (state!!.downloading) {
-            val app = state!!.find(state!!.downloadRepo)
-            message =
-                getString(
-                    R.string.download_progress,
-                    if (app == null) getString(R.string.preparing) else app.title,
-                    state!!.downloadPercent,
-                )
-        } else if (state!!.retryAt > System.currentTimeMillis())
+        else if (manager.downloading) message = progressText(manager)
+        else if (state!!.retryAt > System.currentTimeMillis())
             message =
                 getString(
                     R.string.limits,
                     DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(state!!.retryAt)),
                 )
-        else if (!state!!.downloadError.isEmpty()) message = Ui.error(this, state!!.downloadError)
+        else if (manager.downloadError != null) message = Ui.error(this, manager.downloadError?.reason)
         else if (tokenStatus == R.string.github_token_rejected || tokenStatus == R.string.github_token_unavailable)
             message = getString(tokenStatus)
         else if (!state!!.errors.isEmpty()) message = getString(R.string.cached)
         activityMessage!!.setText(message)
         activityMessage!!.setVisibility(if (message.isEmpty()) View.GONE else View.VISIBLE)
-        batch!!.setEnabled(!state!!.downloading && updates > 0)
-        // A dead "download all" button is noise; show the batch panel only when it can act.
-        batch!!.setVisibility(if (updates > 0) View.VISIBLE else View.GONE)
-        installAll!!.setVisibility(if (ready > 0) View.VISIBLE else View.GONE)
-        updatesPanel!!.setVisibility(if (updates > 0 || ready > 0) View.VISIBLE else View.GONE)
-        renderLists()
+        batch!!.isEnabled = !manager.downloading && remaining > 0
+        batch!!.visibility = if (remaining > 0) View.VISIBLE else View.GONE
+        installAll!!.visibility = if (ready > 0) View.VISIBLE else View.GONE
+        updatesPanel!!.visibility = if (remaining > 0 || ready > 0) View.VISIBLE else View.GONE
+        if (rows != appRows) {
+            val previousRows = appRows.orEmpty().associateBy { it.app.repo }
+            for (row in rows) {
+                val old = previousRows[row.app.repo]
+                if (old?.installed != row.installed || old?.app?.packageName != row.app.packageName) {
+                    icons.remove(row.app.repo)
+                    fallbackIcons.remove(row.app.repo)
+                }
+            }
+            appRows = rows
+            renderApps()
+        }
+        val pending = rows.filter { it.update || it.ready || it.previous != null }
+        if (pending != updateRows) {
+            updateRows = pending
+            renderUpdates(pending)
+        }
     }
 
-    private fun renderLists() {
-        if (appList == null || updateList == null) return
-        val key =
-            StringBuilder(search)
-                .append(filter)
-                .append(state!!.previews())
-                .append(state!!.downloading)
-                .append(state!!.downloadRepo)
-        for (item in state!!.apps!!) key.append(item!!.repo)
-            .append(AppStatus.label(this, state!!, item!!))
-            .append(InstalledApp.read(this, item!!))
-            .append(PackageMigration.previous(this, item!!))
-        if (key.toString() == renderedKey) return
-        renderedKey = key.toString()
-        appList!!.removeAllViews()
-        updateList!!.removeAllViews()
-        var shown: Int = 0
-        var updating: Int = 0
+    private fun renderApps() {
+        val list = appList ?: return
+        list.removeAllViews()
         val needle = TextCompatibility.strip(search).lowercase()
-        for (app in state!!.apps!!) {
-            val installed = InstalledApp.read(this, app!!) != null ||
-                PackageMigration.previous(this, app!!) != null
-            val visible: Boolean =
-                (filter == 0 || filter == 1 && installed || filter == 2 && !installed) &&
-                    (app.title + " " + app.description + " " + app.packageName)
-                        .lowercase()
-                        .contains(needle)
-            if (visible) {
-                row(appList, app!!)
-                shown++
-            }
-            if (state!!.update(app!!) || ReadyStore.read(this, app!!) != null ||
-                PackageMigration.previous(this, app!!) != null
-            ) {
-                row(updateList, app!!)
-                updating++
-            }
+        for (item in appRows.orEmpty()) {
+            val app = item.app
+            val installed = item.installed != null || item.previous != null
+            if ((filter == 0 || filter == 1 && installed || filter == 2 && !installed) &&
+                (app.title + " " + app.description + " " + app.packageName).lowercase().contains(needle)
+            ) row(list, item)
         }
-        empty!!.setVisibility(if (shown == 0) View.VISIBLE else View.GONE)
-        (appList!!.getParent() as View).setVisibility(if (shown == 0) View.GONE else View.VISIBLE)
-        updatesEmpty!!.setVisibility(if (updating == 0) View.VISIBLE else View.GONE)
-        (updateList!!.getParent() as View)
-            .setVisibility(if (updating == 0) View.GONE else View.VISIBLE)
+        val none = list.childCount == 0
+        empty!!.visibility = if (none) View.VISIBLE else View.GONE
+        (list.parent as View).visibility = if (none) View.GONE else View.VISIBLE
+    }
+
+    private fun renderUpdates(pending: List<RowState>) {
+        val list = updateList ?: return
+        list.removeAllViews()
+        for (item in pending) row(list, item)
+        val updating = pending.size
+        updatesEmpty!!.visibility = if (updating == 0) View.VISIBLE else View.GONE
+        (list.parent as View).visibility = if (updating == 0) View.GONE else View.VISIBLE
         val updatesLabel =
             if (updating > 0) getString(R.string.updates_tab_count, updating)
             else getString(R.string.updates_tab)
@@ -480,21 +495,17 @@ class MainActivity : InstallerActivity() {
         }
     }
 
-    /*
-     * Status tone follows the label: a migration label is always the tertiary "attention" tone,
-     * matching the migration notice on the detail page, even when an update also exists.
-     */
-    private fun tone(app: AppEntry, status: String?): Int =
-        when {
-            status == getString(R.string.migration_needed) ||
-                status == getString(R.string.migration_remove_previous) -> Ui.TONE_WARN
-            ReadyStore.read(this, app) != null || state!!.update(app) -> Ui.TONE_ACCENT
-            PackageMigration.previous(this, app) != null -> Ui.TONE_WARN
-            else -> Ui.TONE_NEUTRAL
-        }
+    private fun tone(item: RowState): Int = when {
+        item.status == getString(R.string.migration_needed) ||
+            item.status == getString(R.string.migration_remove_previous) -> Ui.TONE_WARN
+        item.ready || item.update -> Ui.TONE_ACCENT
+        item.previous != null -> Ui.TONE_WARN
+        else -> Ui.TONE_NEUTRAL
+    }
 
-    private fun row(parent: LinearLayout?, app: AppEntry) {
-        if (parent!!.getChildCount() > 0) Ui.divider(this, parent, 76)
+    private fun row(parent: LinearLayout, item: RowState) {
+        val app = item.app
+        if (parent.getChildCount() > 0) Ui.divider(this, parent, 76)
         val row = LinearLayout(this)
         row.setGravity(Gravity.CENTER_VERTICAL)
         row.setMinimumHeight(Ui.dp(this, 72))
@@ -519,16 +530,16 @@ class MainActivity : InstallerActivity() {
             style(Ui.text(this, app.title, true), MR.style.TextAppearance_Material3_TitleMedium, false),
             LayoutParams(-1, -2),
         )
-        val installed = InstalledApp.read(this, app)
-        val previous = PackageMigration.previous(this, app)
+        val installed = item.installed
+        val previous = item.previous
         val subtitle = when {
             installed != null -> getString(R.string.installed_version, installed.name)
             previous != null -> getString(R.string.migration_previous_version, previous.name)
             else -> getString(R.string.not_installed)
         }
-        val status = AppStatus.label(this, state!!, app)
-        val tone = tone(app, status)
-        // Neutral states fold into the metadata line; actionable states get their own pill.
+        val status = item.status
+        val tone = tone(item)
+        // 操作が不要な場合は状態をバージョンと同じ行に表示する。
         val meta =
             if (tone == Ui.TONE_NEUTRAL && status != subtitle) "$subtitle · $status" else subtitle
         text.addView(

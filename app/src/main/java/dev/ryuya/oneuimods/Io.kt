@@ -7,6 +7,8 @@ import java.nio.file.Files
 import kotlin.jvm.JvmStatic
 
 object Io {
+    fun readIfPresent(file: File): String? = if (file.isFile) read(file) else null
+
     @JvmStatic
     @Throws(IOException::class)
     fun read(file: File): String? {

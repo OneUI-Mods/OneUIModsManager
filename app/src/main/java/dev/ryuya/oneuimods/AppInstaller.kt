@@ -21,7 +21,6 @@ import rikka.sui.Sui
  */
 internal object AppInstaller {
     const val MIME_APK = "application/vnd.android.package-archive"
-    private const val MAX_OUTPUT = 16_384
     private const val INSTALL_TIMEOUT_SECONDS = 90L
     private const val ROOT_CHECK_TIMEOUT_SECONDS = 15L
 
@@ -46,6 +45,20 @@ internal object AppInstaller {
 
     fun usesSui(): Boolean = runCatching { Sui.isSui() }.getOrDefault(false)
 
+    fun available(
+        mode: InstallerPreference.Mode,
+        binderAvailable: Boolean = shizukuAvailable(),
+        usesSui: Boolean = usesSui(),
+    ): Boolean = when (mode) {
+        InstallerPreference.Mode.SHIZUKU -> binderAvailable && !usesSui
+        InstallerPreference.Mode.SUI -> binderAvailable && usesSui
+        else -> true
+    }
+
+    fun unavailableMessage(mode: InstallerPreference.Mode): Int =
+        if (mode == InstallerPreference.Mode.SUI) R.string.installer_sui_unavailable
+        else R.string.installer_shizuku_unavailable
+
     /** Shizuku / Sui のバインダが利用可能で権限が付与されているかを返す。 */
     fun hasShizukuPermission(): Boolean =
         shizukuAvailable() &&
@@ -54,7 +67,7 @@ internal object AppInstaller {
 
     /** `su -c id` を実行して現在のアプリに root 権限が付与されているかを確認する。 */
     fun checkRootAccess(): Boolean {
-        val process = runCatching { ProcessBuilder("su", "-c", "id").start() }.getOrNull() ?: return false
+        val process = runCatching { PrivilegedProcess.root(listOf("id")) }.getOrNull() ?: return false
         val io = Executors.newFixedThreadPool(3) { runnable ->
             Thread(runnable, "RootAccessCheck").apply { isDaemon = true }
         }
@@ -76,9 +89,11 @@ internal object AppInstaller {
         }
     }
 
+    private val rootUid = Regex("""\buid=0\b""")
+
     /** `id` コマンド出力に `uid=0` が含まれるか判定する。 */
     internal fun parseRootIdOutput(output: String): Boolean =
-        output.contains("uid=0(") || output.trim() == "0" || Regex("""\buid=0\b""").containsMatchIn(output)
+        output.contains("uid=0(") || output.trim() == "0" || rootUid.containsMatchIn(output)
 
     /** 端末に導入済みのサードパーティ APK インストーラーを列挙する。 */
     fun queryExternalInstallers(context: Context): List<ExternalInstaller> {
@@ -199,22 +214,17 @@ internal object AppInstaller {
         mode: InstallerPreference.Mode,
     ) {
         require(mode.isPrivileged())
-        ensureSuiInitialized(context)
-        if (mode == InstallerPreference.Mode.SUI && (!usesSui() || !shizukuAvailable())) {
-            throw IOException(context.getString(R.string.installer_sui_unavailable))
-        }
-        if (mode == InstallerPreference.Mode.SHIZUKU && !shizukuAvailable()) {
-            throw IOException(context.getString(R.string.installer_shizuku_unavailable))
-        }
+        if (mode != InstallerPreference.Mode.ROOT) ensureSuiInitialized(context)
 
         // 検証後にファイルが差し替わらないよう一時ファイルへ複製してから署名・ハッシュを再照合する。
         val apk = File.createTempFile("mgr-install-", ".apk", context.cacheDir)
         try {
-            requireNotNull(ready.file).copyTo(apk, overwrite = true)
-            ApkVerifier.verify(context, app, apk, requireNotNull(ready.digest), ready.code)
+            ready.file.copyTo(apk, overwrite = true)
+            ApkVerifier.verify(context, app, apk, ready.digest, ready.code)
+            ReadyStore.requireCurrent(context, app, ready)
             val user = currentUserId().toString()
             val command = listOf("pm", "install", "--user", user, "-r", "-S", apk.length().toString())
-            runCommand(mode, command, apk)
+            PrivilegedProcess.runCommand(context, mode, command, INSTALL_TIMEOUT_SECONDS, apk)
             if (app.packageName != context.packageName) {
                 val installed = InstalledApp.fresh(context, app)
                 if (installed == null || installed.code < ready.code) {
@@ -252,46 +262,4 @@ internal object AppInstaller {
 
     // Android はアプリ UID の上位桁にプロファイル ID（userId）を格納する。
     private fun currentUserId(): Int = Process.myUid() / 100_000
-
-    private fun start(mode: InstallerPreference.Mode, command: List<String>): java.lang.Process =
-        when (mode) {
-            InstallerPreference.Mode.ROOT -> ProcessBuilder("su", "-c", command.joinToString(" ")).start()
-            InstallerPreference.Mode.SHIZUKU, InstallerPreference.Mode.SUI -> {
-                val method = Shizuku::class.java.getDeclaredMethod(
-                    "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java,
-                )
-                method.isAccessible = true
-                method.invoke(null, command.toTypedArray(), null, null) as java.lang.Process
-            }
-            else -> throw IllegalArgumentException("Unsupported privileged mode: $mode")
-        }
-
-    private fun runCommand(mode: InstallerPreference.Mode, command: List<String>, apk: File) {
-        val process = start(mode, command)
-        val io = Executors.newFixedThreadPool(4) { runnable ->
-            Thread(runnable, "AppInstaller").apply { isDaemon = true }
-        }
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(INSTALL_TIMEOUT_SECONDS)
-        fun remaining() = (deadline - System.nanoTime()).coerceAtLeast(0L)
-        try {
-            val stdout = io.submit<ByteArray> { process.inputStream.use { it.readNBytes(MAX_OUTPUT) } }
-            val stderr = io.submit<ByteArray> { process.errorStream.use { it.readNBytes(MAX_OUTPUT) } }
-            val input = io.submit {
-                process.outputStream.use { output -> apk.inputStream().use { it.copyTo(output) } }
-            }
-            // Shizuku の timed waitFor は終了前に exitValue をポーリングするため待機スレッドで受ける。
-            val exit = io.submit<Int> { process.waitFor() }
-            val code = exit.get(remaining(), TimeUnit.NANOSECONDS)
-            val output = stdout.get(remaining(), TimeUnit.NANOSECONDS)
-            val error = stderr.get(remaining(), TimeUnit.NANOSECONDS)
-            if (code != 0) {
-                val detail = (error.toString(Charsets.UTF_8) + "\n" + output.toString(Charsets.UTF_8)).trim()
-                throw IOException(detail.take(320).ifBlank { "Command exited with code $code." })
-            }
-            input.get(remaining(), TimeUnit.NANOSECONDS)
-        } finally {
-            runCatching { process.destroyForcibly() }
-            io.shutdownNow()
-        }
-    }
 }

@@ -122,4 +122,25 @@ class ReleaseMetadataTest {
         assertTrue(ReleasePolicy.update(1, "0.9.0", release))
         assertFalse(ReleasePolicy.update(3, "1.1.0", release))
     }
+
+    @Test
+    fun http304RetriesOnlyUnresolvedMetadataUntilItSucceeds() {
+        val asset = Release.Asset("release-metadata.json", "", "", 200)
+        val stable = release.copy(metadata = asset, tag = "v1", versionName = "1")
+        val beta = stable.copy(tag = "v2", versionName = "2", preview = true)
+        val first = ReleaseMetadata.enrich(listOf(stable, beta), null, null) {
+            if (it.preview) throw java.io.IOException()
+            it.copy(versionCode = 1)
+        }
+        assertEquals(setOf(beta), first.pending)
+        assertEquals(1L, first.candidates.stable!!.versionCode)
+        val retried = ReleaseMetadata.enrich(emptyList(), null, first) {
+            assertSame(beta, it)
+            it.copy(versionCode = 2)
+        }
+        assertTrue(retried.pending.isEmpty())
+        assertEquals(2L, retried.candidates.inclusive!!.versionCode)
+        assertEquals(1L, retried.candidates.stable!!.versionCode)
+        assertSame(retried, ReleaseMetadata.enrich(emptyList(), null, retried) { error("unexpected request") })
+    }
 }

@@ -10,115 +10,53 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import java.util.ArrayDeque
-import java.util.ArrayList
-import kotlin.jvm.JvmField
+import dev.ryuya.oneuimods.InstallSession.Step
+import dev.ryuya.oneuimods.InstallerPreference.Mode
+import java.util.UUID
 import rikka.shizuku.Shizuku
 
-/* インストールは順番に進め、インストーラーに渡す前に端末上の APK を再検証する。 */
+/** 操作を開始した画面だけが、再生成後も同じキューの次の処理を受け取る。 */
 abstract class InstallerActivity : AppCompatActivity() {
     @JvmField protected var state: ManagerState? = null
-    private val queue: ArrayDeque<String?> = ArrayDeque<String?>()
-    private var pendingNextInstall: Runnable? = null
-    private var autoRepo: String = ""
-    private var installRepo: String = ""
-    private var permissionRepo: String = ""
-    private var installCode: Long = 0
-    private var resumed: Boolean = false
-    private var installing: Boolean = false
-    private var awaitingResult: Boolean = false
-    private var shutterPermissionRepo: String? = null
-    private var shutterPermissionForInstall: Boolean = false
-    private var installPermissionRepo: String? = null
-    private var installPermissionMode: String = InstallerPreference.Mode.DEFAULT.id
-    private var settingsPermissionMode: String? = null
-    private var lastInstallMode: String = InstallerPreference.Mode.DEFAULT.id
-    private val shizukuPermissionListener = Shizuku.OnRequestPermissionResultListener { request, result ->
-        val shutterRepo = shutterPermissionRepo
-        if (request == SHUTTER_PERMISSION_REQUEST && shutterRepo != null) {
-            shutterPermissionRepo = null
-            if (result == PackageManager.PERMISSION_GRANTED) {
-                runShutterSetup(shutterRepo, shutterPermissionForInstall, ShutterMuteSetup.Backend.SHIZUKU)
-            } else {
-                queue.clear()
-                message(getString(R.string.shutter_access_denied))
-            }
-            return@OnRequestPermissionResultListener
-        }
-        val pendingSetting = settingsPermissionMode
-        if (request == SETTINGS_PERMISSION_REQUEST && pendingSetting != null) {
-            settingsPermissionMode = null
-            val mode = InstallerPreference.Mode.fromId(pendingSetting)
-            if (result == PackageManager.PERMISSION_GRANTED &&
-                (mode == InstallerPreference.Mode.SHIZUKU || mode == InstallerPreference.Mode.SUI)
-            ) {
-                InstallerPreference.write(state!!.preferences, InstallerPreference.Config(mode))
-                state!!.notifyChanged()
-                val label = getString(
-                    if (mode == InstallerPreference.Mode.SUI) R.string.installer_sui else R.string.installer_shizuku,
-                )
-                Toast.makeText(this, getString(R.string.installer_shizuku_granted, label), Toast.LENGTH_SHORT).show()
-            } else {
-                message(getString(R.string.installer_shizuku_denied))
-            }
-            return@OnRequestPermissionResultListener
-        }
-        val pendingRepo = installPermissionRepo
-        if (request == INSTALL_PERMISSION_REQUEST && pendingRepo != null) {
-            installPermissionRepo = null
-            val mode = InstallerPreference.Mode.fromId(installPermissionMode)
-            if (result == PackageManager.PERMISSION_GRANTED && mode.isPrivileged()) {
-                runPrivilegedInstall(pendingRepo, mode)
-            } else {
-                queue.clear()
-                message(getString(R.string.installer_shizuku_denied))
-            }
-        }
-    }
-    private val changed: Runnable = Runnable {
+    private val manager get() = requireNotNull(state)
+    private val session get() = manager.installs
+    private lateinit var screen: String
+    private var resumed = false
+    private var shutterDialog: androidx.appcompat.app.AlertDialog? = null
+    private val changed = Runnable {
         refreshView()
-        maybeAutoInstall()
+        advance()
     }
 
     override fun onCreate(saved: Bundle?) {
         super.onCreate(saved)
         state = ManagerState.get(this)
+        screen = saved?.getString("installer_screen") ?: UUID.randomUUID().toString()
         AppInstaller.ensureSuiInitialized(this)
-        Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
-        if (saved != null) {
-            autoRepo = saved.getString("auto", "")
-            installRepo = saved.getString("install", "")
-            permissionRepo = saved.getString("permission", "")
-            installCode = saved.getLong("install_code")
-            awaitingResult = saved.getBoolean("awaiting")
-            shutterPermissionRepo = saved.getString("shutter_permission_repo")
-            shutterPermissionForInstall = saved.getBoolean("shutter_permission_install")
-            installPermissionRepo = saved.getString("install_permission_repo")
-            installPermissionMode = saved.getString("install_permission_mode", InstallerPreference.Mode.DEFAULT.id)
-            settingsPermissionMode = saved.getString("settings_permission_mode")
-            lastInstallMode = saved.getString("last_install_mode", InstallerPreference.Mode.DEFAULT.id)
-            installing = awaitingResult
-            if (!awaitingResult && !installRepo.isEmpty()) autoRepo = installRepo
-            val list = saved.getStringArrayList("queue")
-            if (list != null) queue.addAll(list)
-        }
+        window.decorView.post { manager.loadCaches() }
+    }
+
+    override fun onSaveInstanceState(out: Bundle) {
+        out.putString("installer_screen", screen)
+        super.onSaveInstanceState(out)
     }
 
     override fun onDestroy() {
-        cancelPendingNextInstall()
-        Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
+        shutterDialog?.dismiss()
+        if (isFinishing && session.owner == screen) session.reset()
         super.onDestroy()
     }
 
     protected abstract fun refreshView()
+    protected abstract fun refreshProgress()
 
     override fun onStart() {
         super.onStart()
-        state!!.add(changed)
+        manager.add(changed, Runnable { refreshProgress() })
     }
 
     override fun onStop() {
-        state!!.remove(changed)
+        manager.remove(changed)
         super.onStop()
     }
 
@@ -126,8 +64,9 @@ abstract class InstallerActivity : AppCompatActivity() {
         super.onResume()
         resumed = true
         InstalledApp.invalidate()
+        ReadyStore.invalidate()
         refreshView()
-        maybeAutoInstall()
+        advance()
     }
 
     override fun onPause() {
@@ -135,400 +74,244 @@ abstract class InstallerActivity : AppCompatActivity() {
         super.onPause()
     }
 
-    private fun maybeAutoInstall() {
-        if (!resumed || autoRepo.isEmpty() || installing) return
-        val app = state!!.find(autoRepo)
-        if (app != null && ReadyStore.read(this, app) != null) {
-            val repo: String? = autoRepo
-            autoRepo = ""
-            install(repo!!)
-        } else if (!state!!.downloading) autoRepo = ""
+    private fun advance() {
+        if (!resumed || isFinishing || isDestroyed || session.owner != screen) return
+        session.error?.let {
+            session.reset()
+            message(it)
+            return
+        }
+        if (session.autoRepo != null) {
+            if (manager.downloading) return
+            if (manager.downloadError != null) {
+                session.reset()
+                return
+            }
+            session.step = Step.NEXT
+        }
+        val app = manager.find(session.installRepo) ?: return session.reset()
+        when (session.step) {
+            Step.NEXT -> prepare(app)
+            Step.SHUTTER -> if (shutterDialog?.isShowing != true) promptShutter(app)
+            Step.LAUNCH -> launchInstaller(app)
+            else -> Unit
+        }
+    }
+
+    private fun begin(repos: List<String>, automatic: Boolean = false): Boolean {
+        if (repos.isEmpty()) return false
+        if (session.begin(screen, repos, automatic)) return true
+        Toast.makeText(this, R.string.installer_busy, Toast.LENGTH_SHORT).show()
+        return false
     }
 
     protected fun download(repos: MutableList<String?>, automatic: Boolean) {
-        if (repos.isEmpty() || state!!.downloading) return
-        if (!state!!.preferences.getBoolean("asked_notifications", false)) {
-            state!!.preferences.edit().putBoolean("asked_notifications", true).apply()
-            if (
-                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-                    PackageManager.PERMISSION_GRANTED
+        val requested = repos.filterNotNull()
+        if (requested.isEmpty() || manager.downloading) return
+        if (automatic && !begin(requested, automatic = true)) return
+        manager.downloading = true
+        manager.downloadError = null
+        manager.downloadRepo = requested.first()
+        manager.notifyChanged()
+        try {
+            if (!manager.preferences.getBoolean("asked_notifications", false)) {
+                manager.preferences.edit().putBoolean("asked_notifications", true).apply()
+                if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 104)
+            }
+            startForegroundService(
+                Intent(this, DownloadService::class.java)
+                    .putStringArrayListExtra("repos", ArrayList(requested)),
             )
-                requestPermissions(arrayOf<String?>(Manifest.permission.POST_NOTIFICATIONS), 104)
+        } catch (_: RuntimeException) {
+            session.cancelAutomatic()
+            manager.downloading = false
+            manager.downloadRepo = ""
+            manager.downloadError = ManagerState.DownloadError(requested.first(), "network")
+            manager.notifyChanged()
         }
-        if (automatic && repos.size == 1) autoRepo = repos.get(0)!!
-        startForegroundService(
-            Intent(this, DownloadService::class.java)
-                .putStringArrayListExtra("repos", ArrayList<String?>(repos)),
-        )
     }
 
     protected fun installPrepared(repos: MutableList<String?>) {
-        cancelPendingNextInstall()
-        queue.clear()
-        repos
-            .stream()
-            .filter { r: String? -> r != "OneUIModsManager" }
-            .forEach { repo: String? -> queue.add(repo) }
-        if (repos.contains("OneUIModsManager")) queue.add("OneUIModsManager")
-        queue.peek()?.let { install(it) }
-    }
-
-    private fun cancelPendingNextInstall() {
-        pendingNextInstall?.let { state?.main?.removeCallbacks(it) }
-        pendingNextInstall = null
-    }
-
-    private fun scheduleNextQueuedInstall() {
-        cancelPendingNextInstall()
-        val manager = state ?: return
-        val next = queue.peek() ?: return
-        val runnable = Runnable {
-            pendingNextInstall = null
-            if (!isFinishing && !isDestroyed && queue.peek() == next) install(next)
-        }
-        pendingNextInstall = runnable
-        manager.main.postDelayed(runnable, 250)
+        if (begin(repos.filterNotNull())) advance()
     }
 
     protected fun install(repo: String) {
-        if (installing || shutterPermissionRepo != null || installPermissionRepo != null) return
-        val app = state!!.find(repo)
-        if (app == null) return
-        val ready = ReadyStore.read(this, app)
-        if (ready == null) return
-        if (ShutterMuteSetup.supports(app)) {
-            showShutterSetup(app, install = true)
-            return
-        }
-        val config = InstallerPreference.read(state!!.preferences)
-        when (config.mode) {
-            InstallerPreference.Mode.ROOT -> {
-                runPrivilegedInstall(repo, InstallerPreference.Mode.ROOT)
-                return
-            }
-            InstallerPreference.Mode.SHIZUKU, InstallerPreference.Mode.SUI -> {
-                requestShizukuInstallAccess(repo, config.mode)
-                return
-            }
-            InstallerPreference.Mode.DEFAULT -> {
-                if (!getPackageManager().canRequestPackageInstalls()) {
-                    permissionRepo = repo
-                    startActivityForResult(
-                        Intent(
-                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                            Uri.parse("package:" + getPackageName()),
-                        ),
-                        101,
-                    )
-                    return
-                }
-            }
-            InstallerPreference.Mode.CHOOSER, InstallerPreference.Mode.EXTERNAL -> {
-                // 外部インストーラーへ FileProvider URI を渡して委譲する。
-            }
-        }
-        installing = true
-        installRepo = repo
-        installCode = ready.code
-        lastInstallMode = config.mode.id
-        state!!
-            .worker!!
-            .execute(
-                Runnable {
-                    try {
-                        ApkVerifier.verify(this, app, ready.file!!, ready.digest!!, ready.code)
-                        state!!
-                            .main
-                            .post(
-                                Runnable {
-                                    if (!resumed || isFinishing() || isDestroyed) {
-                                        installing = false
-                                        if (!isFinishing() && !isDestroyed) autoRepo = repo
-                                        return@Runnable
-                                    }
-                                    try {
-                                        val uri =
-                                            FileProvider.getUriForFile(
-                                                this,
-                                                BuildConfig.APPLICATION_ID + ".files",
-                                                ready.file!!,
-                                            )
-                                        val intent = if (config.mode == InstallerPreference.Mode.DEFAULT) {
-                                            Intent(Intent.ACTION_INSTALL_PACKAGE)
-                                                .setDataAndType(uri, AppInstaller.MIME_APK)
-                                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                                .putExtra(Intent.EXTRA_RETURN_RESULT, true)
-                                        } else {
-                                            AppInstaller.buildExternalIntent(this, uri, config)
-                                        }
-                                        if (intent == null) {
-                                            awaitingResult = false
-                                            installing = false
-                                            queue.clear()
-                                            message(getString(R.string.installer_external_unavailable))
-                                            return@Runnable
-                                        }
-                                        awaitingResult = true
-                                        startActivityForResult(intent, 102)
-                                    } catch (failure: RuntimeException) {
-                                        awaitingResult = false
-                                        installing = false
-                                        queue.clear()
-                                        message(getString(R.string.install_failed))
-                                    }
-                                },
-                            )
-                    } catch (failure: Exception) {
-                        state!!
-                            .main
-                            .post(
-                                Runnable {
-                                    installing = false
-                                    queue.clear()
-                                    ReadyStore.clear(applicationContext, app)
-                                    if (!resumed || isFinishing() || isDestroyed) return@Runnable
-                                    message(
-                                        Ui.error(
-                                            this,
-                                            if (failure is ApkVerifier.Rejected) failure.reason
-                                            else "network",
-                                        ),
-                                    )
-                                    refreshView()
-                                },
-                            )
-                    }
-                },
-            )
-    }
-
-    /** 設定ダイアログで Shizuku / Sui を選択した際に権限を確認・要求してから設定を確定する。 */
-    internal fun verifyAndSaveShizukuInstaller(mode: InstallerPreference.Mode) {
-        AppInstaller.ensureSuiInitialized(this)
-        if (mode == InstallerPreference.Mode.SUI && (!AppInstaller.usesSui() || !AppInstaller.shizukuAvailable())) {
-            message(getString(R.string.installer_sui_unavailable))
-            return
-        }
-        if (mode == InstallerPreference.Mode.SHIZUKU && !AppInstaller.shizukuAvailable()) {
-            message(getString(R.string.installer_shizuku_unavailable))
-            return
-        }
-        try {
-            if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-                InstallerPreference.write(state!!.preferences, InstallerPreference.Config(mode))
-                state!!.notifyChanged()
-                val label = getString(
-                    if (mode == InstallerPreference.Mode.SUI) R.string.installer_sui else R.string.installer_shizuku,
-                )
-                Toast.makeText(this, getString(R.string.installer_shizuku_granted, label), Toast.LENGTH_SHORT).show()
-                return
-            }
-            if (!Shizuku.shouldShowRequestPermissionRationale()) {
-                settingsPermissionMode = mode.id
-                Shizuku.requestPermission(SETTINGS_PERMISSION_REQUEST)
-                return
-            }
-        } catch (_: RuntimeException) {
-            settingsPermissionMode = null
-        }
-        message(getString(R.string.installer_shizuku_denied))
-    }
-
-    private fun requestShizukuInstallAccess(repo: String, mode: InstallerPreference.Mode) {
-        AppInstaller.ensureSuiInitialized(this)
-        if (mode == InstallerPreference.Mode.SUI && (!AppInstaller.usesSui() || !AppInstaller.shizukuAvailable())) {
-            queue.clear()
-            message(getString(R.string.installer_sui_unavailable))
-            return
-        }
-        if (mode == InstallerPreference.Mode.SHIZUKU && !AppInstaller.shizukuAvailable()) {
-            queue.clear()
-            message(getString(R.string.installer_shizuku_unavailable))
-            return
-        }
-        try {
-            if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-                runPrivilegedInstall(repo, mode)
-                return
-            }
-            if (!Shizuku.shouldShowRequestPermissionRationale()) {
-                installPermissionRepo = repo
-                installPermissionMode = mode.id
-                Shizuku.requestPermission(INSTALL_PERMISSION_REQUEST)
-                return
-            }
-        } catch (_: RuntimeException) {
-            installPermissionRepo = null
-        }
-        queue.clear()
-        message(getString(R.string.installer_shizuku_denied))
-    }
-
-    private fun runPrivilegedInstall(repo: String, mode: InstallerPreference.Mode) {
-        if (installing || isFinishing || isDestroyed) return
-        val manager = state ?: return
-        val app = manager.find(repo) ?: return
-        val context = applicationContext
-        val ready = ReadyStore.read(context, app)
-        if (ready == null) {
-            queue.clear()
-            refreshView()
-            return
-        }
-        installing = true
-        Toast.makeText(this, getString(R.string.installer_installing, app.title), Toast.LENGTH_SHORT).show()
-        manager.worker!!.execute {
-            val failure = runCatching {
-                AppInstaller.installPrivileged(context, app, ready, mode)
-                ReadyStore.clear(context, app)
-            }.exceptionOrNull()
-            InstalledApp.invalidate()
-            manager.notifyChanged()
-            manager.main.post {
-                installing = false
-                if (isFinishing || isDestroyed) return@post
-                refreshView()
-                if (failure != null) {
-                    queue.clear()
-                    if (failure is ApkVerifier.Rejected) {
-                        ReadyStore.clear(context, app)
-                        message(Ui.error(this, failure.reason))
-                    } else {
-                        val detail = failure.cause?.localizedMessage ?: failure.localizedMessage ?: ""
-                        message(getString(R.string.installer_privileged_failed, detail))
-                    }
-                } else {
-                    Toast.makeText(this, getString(R.string.installer_installed, app.title), Toast.LENGTH_SHORT).show()
-                    if (queue.peek() == repo) queue.remove()
-                    scheduleNextQueuedInstall()
-                }
-            }
-        }
+        if (begin(listOf(repo))) advance()
     }
 
     protected fun showShutterSetup(app: AppEntry, install: Boolean) {
-        if (installing || shutterPermissionRepo != null || !ShutterMuteSetup.supports(app)) return
-        val repo = requireNotNull(app.repo)
-        val shizuku = ShutterMuteSetup.shizukuAvailable()
-        val explanation = getString(if (install) R.string.shutter_install_prompt else R.string.shutter_grant_prompt)
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.shutter_setup_title)
-            .setMessage(if (shizuku) explanation else explanation + "\n\n" + getString(R.string.shutter_no_broker))
-            .setNegativeButton(R.string.cancel) { _, _ -> queue.clear() }
-            .setOnCancelListener { queue.clear() }
-        if (shizuku) {
-            dialog.setPositiveButton(if (ShutterMuteSetup.usesSui()) R.string.shutter_sui else R.string.shutter_shizuku) { _, _ ->
-                requestShutterAccess(repo, install)
-            }
-            dialog.setNeutralButton(R.string.shutter_root) { _, _ ->
-                runShutterSetup(repo, install, ShutterMuteSetup.Backend.ROOT)
-            }
-        } else {
-            dialog.setPositiveButton(R.string.shutter_root) { _, _ ->
-                runShutterSetup(repo, install, ShutterMuteSetup.Backend.ROOT)
-            }
-        }
-        dialog.show()
-            .findViewById<android.widget.TextView>(android.R.id.message)
-            ?.setLineSpacing(4 * resources.displayMetrics.density, 1f)
+        if (!ShutterMuteSetup.supports(app) || !begin(listOf(requireNotNull(app.repo)))) return
+        session.grantOnly = !install
+        advance()
     }
 
-    private fun requestShutterAccess(repo: String, install: Boolean) {
-        try {
-            if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-                runShutterSetup(repo, install, ShutterMuteSetup.Backend.SHIZUKU)
-                return
-            }
-            if (!Shizuku.shouldShowRequestPermissionRationale()) {
-                shutterPermissionRepo = repo
-                shutterPermissionForInstall = install
-                Shizuku.requestPermission(SHUTTER_PERMISSION_REQUEST)
-                return
-            }
-        } catch (_: RuntimeException) {
-            shutterPermissionRepo = null
+    private fun prepare(app: AppEntry) {
+        if (!session.grantOnly) {
+            val ready = ReadyStore.read(this, app) ?: return fail(R.string.error_version)
+            session.ready = ready
         }
-        queue.clear()
-        message(getString(R.string.shutter_access_denied))
-    }
-
-    private fun runShutterSetup(repo: String, install: Boolean, backend: ShutterMuteSetup.Backend) {
-        if (installing || isFinishing || isDestroyed) return
-        val manager = state ?: return
-        val app = manager.find(repo) ?: return
-        val context = applicationContext
-        val ready = if (install) ReadyStore.read(context, app) else null
-        if (install && ready == null) {
-            queue.clear()
-            refreshView()
+        if (ShutterMuteSetup.supports(app)) {
+            session.step = Step.SHUTTER
+            promptShutter(app)
             return
         }
-        installing = true
-        manager.worker!!.execute {
-            var apkInstalled = false
-            val failure = runCatching {
-                if (ready != null) {
-                    ShutterMuteSetup.install(context, app, ready, backend)
-                    apkInstalled = true
-                    ReadyStore.clear(context, app)
-                }
-                ShutterMuteSetup.grantPermission(context, app, backend)
-            }.exceptionOrNull()
-            InstalledApp.invalidate()
-            manager.notifyChanged()
-            manager.main.post {
-                installing = false
-                if (isFinishing || isDestroyed) return@post
-                refreshView()
-                if (failure != null) {
-                    queue.clear()
-                    val detail = if (failure is ApkVerifier.Rejected) {
-                        Ui.error(this, failure.reason)
-                    } else {
-                        failure.cause?.localizedMessage ?: failure.localizedMessage ?: ""
-                    }
-                    val resource = when {
-                        apkInstalled -> R.string.shutter_installed_grant_failed
-                        install -> R.string.shutter_install_failed
-                        else -> R.string.shutter_grant_failed
-                    }
-                    message(getString(resource, detail))
-                } else {
-                    Toast.makeText(this, R.string.shutter_granted, Toast.LENGTH_SHORT).show()
-                    if (install && queue.peek() == repo) queue.remove()
-                    scheduleNextQueuedInstall()
+        val config = InstallerPreference.read(manager.preferences)
+        session.config = config
+        when (config.mode) {
+            Mode.ROOT -> runPrivileged(app)
+            Mode.SHIZUKU, Mode.SUI -> requestInstallAccess(app, config.mode)
+            Mode.DEFAULT -> {
+                if (packageManager.canRequestPackageInstalls()) verifyExternal(app)
+                else {
+                    session.step = Step.SETTINGS
+                    launchForInstall(
+                        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")),
+                        SOURCE_SETTINGS,
+                    )
                 }
             }
+            Mode.CHOOSER, Mode.EXTERNAL -> verifyExternal(app)
+        }
+    }
+
+    private fun fail(resource: Int) {
+        session.reset()
+        message(getString(resource))
+    }
+
+    private fun launchForInstall(intent: Intent, request: Int) {
+        Ui.launch(this, intent, request) { fail(R.string.install_failed) }
+    }
+
+    private fun verifyExternal(app: AppEntry) {
+        val state = manager
+        val job = session
+        val generation = job.generation
+        val ready = requireNotNull(job.ready)
+        job.step = Step.WORKING
+        state.operations.execute {
+            val failure = runCatching {
+                ApkVerifier.verify(state.context, app, ready.file, ready.digest, ready.code)
+            }.exceptionOrNull()
+            if (failure != null) ReadyStore.clear(state.context, app, ready)
+            state.main.post {
+                if (job.generation == generation) {
+                    if (failure == null) job.step = Step.LAUNCH
+                    else job.reset(Ui.error(state.context, (failure as? ApkVerifier.Rejected)?.reason))
+                }
+                state.notifyChanged()
+            }
+        }
+    }
+
+    private fun launchInstaller(app: AppEntry) {
+        val ready = requireNotNull(session.ready)
+        if (ReadyStore.read(this, app) != ready) return fail(R.string.error_version)
+        try {
+            val uri = FileProvider.getUriForFile(this, BuildConfig.APPLICATION_ID + ".files", ready.file)
+            val intent = if (session.config.mode == Mode.DEFAULT) {
+                Intent(Intent.ACTION_INSTALL_PACKAGE)
+                    .setDataAndType(uri, AppInstaller.MIME_APK)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    .putExtra(Intent.EXTRA_RETURN_RESULT, true)
+            } else {
+                AppInstaller.buildExternalIntent(this, uri, session.config)
+                    ?: return fail(R.string.installer_external_unavailable)
+            }
+            session.step = Step.RESULT
+            launchForInstall(intent, INSTALL_RESULT)
+        } catch (_: RuntimeException) {
+            fail(R.string.install_failed)
         }
     }
 
     override fun onActivityResult(request: Int, result: Int, data: Intent?) {
         super.onActivityResult(request, result, data)
-        if (request == 101) {
-            val repo: String? = permissionRepo
-            permissionRepo = ""
-            if (getPackageManager().canRequestPackageInstalls()) install(repo!!) else queue.clear()
-        }
-        if (request == 102) {
-            installing = false
-            awaitingResult = false
-            val app = state!!.find(installRepo)
-            val now: InstalledApp? = if (app == null) null else InstalledApp.fresh(this, app)
-            val success: Boolean = now != null && now.code >= installCode
-            if (success) {
-                ReadyStore.clear(this, app!!)
-                if (!queue.isEmpty() && queue.peek() == installRepo) queue.remove()
+        if (session.owner != screen) return
+        if (request == SOURCE_SETTINGS && session.step == Step.SETTINGS) {
+            if (packageManager.canRequestPackageInstalls()) session.step = Step.NEXT else session.reset()
+            manager.notifyChanged()
+        } else if (request == INSTALL_RESULT && session.step == Step.RESULT) {
+            val app = manager.find(session.installRepo)
+            val now = app?.let { InstalledApp.fresh(this, it) }
+            if (app != null && now != null && now.code >= session.installCode) {
+                ReadyStore.clear(this, app, requireNotNull(session.ready))
+                session.complete()
             } else {
-                queue.clear()
-                if (InstallerPreference.Mode.fromId(lastInstallMode) == InstallerPreference.Mode.DEFAULT) {
+                if (session.config.mode == Mode.DEFAULT)
                     Toast.makeText(this, R.string.install_canceled, Toast.LENGTH_SHORT).show()
-                }
+                session.reset()
             }
-            installRepo = ""
-            refreshView()
-            if (success) scheduleNextQueuedInstall()
+            InstalledApp.invalidate()
+            manager.notifyChanged()
         }
     }
+
+    internal fun verifyAndSaveShizukuInstaller(mode: Mode, request: Int) {
+        AppInstaller.ensureSuiInitialized(this)
+        if (!AppInstaller.available(mode)) {
+            message(getString(AppInstaller.unavailableMessage(mode)))
+            return
+        }
+        val state = manager
+        requestAccess(state) { granted ->
+            if (!state.selection.current(request)) return@requestAccess
+            val context = state.context
+            if (granted && AppInstaller.available(mode)) {
+                InstallerPreference.write(state.preferences, InstallerPreference.Config(mode))
+                state.notifyChanged()
+                val label = context.getString(if (mode == Mode.SUI) R.string.installer_sui else R.string.installer_shizuku)
+                Toast.makeText(context, context.getString(R.string.installer_shizuku_granted, label), Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(context, R.string.installer_shizuku_denied, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun requestInstallAccess(app: AppEntry, mode: Mode) {
+        AppInstaller.ensureSuiInitialized(this)
+        if (!AppInstaller.available(mode)) return fail(AppInstaller.unavailableMessage(mode))
+        val state = manager
+        val job = session
+        val generation = job.generation
+        job.step = Step.PERMISSION
+        requestAccess(state) { granted ->
+            if (generation != job.generation) return@requestAccess
+            if (granted && AppInstaller.available(mode)) {
+                startPrivileged(state, app, mode)
+            } else {
+                val denied = if (ShutterMuteSetup.supports(app)) R.string.shutter_access_denied
+                    else R.string.installer_shizuku_denied
+                job.reset(state.context.getString(denied))
+                state.notifyChanged()
+            }
+        }
+    }
+
+    private fun promptShutter(app: AppEntry) {
+        val available = AppInstaller.shizukuAvailable()
+        val mode = if (AppInstaller.usesSui()) Mode.SUI else Mode.SHIZUKU
+        val explanation = getString(if (session.grantOnly) R.string.shutter_grant_prompt else R.string.shutter_install_prompt)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.shutter_setup_title)
+            .setMessage(if (available) explanation else explanation + "\n\n" + getString(R.string.shutter_no_broker))
+            .setNegativeButton(R.string.cancel) { _, _ -> session.reset() }
+            .setOnCancelListener { session.reset() }
+        if (available) {
+            dialog.setPositiveButton(if (mode == Mode.SUI) R.string.shutter_sui else R.string.shutter_shizuku) { _, _ ->
+                requestInstallAccess(app, mode)
+            }
+            dialog.setNeutralButton(R.string.shutter_root) { _, _ -> runPrivileged(app) }
+        } else {
+            dialog.setPositiveButton(R.string.shutter_root) { _, _ -> runPrivileged(app) }
+        }
+        shutterDialog = dialog.show()
+        shutterDialog?.findViewById<android.widget.TextView>(android.R.id.message)
+            ?.setLineSpacing(4 * resources.displayMetrics.density, 1f)
+    }
+
+    private fun runPrivileged(app: AppEntry) = startPrivileged(manager, app, Mode.ROOT)
 
     protected fun message(body: String?) {
         if (isFinishing || isDestroyed) return
@@ -544,25 +327,79 @@ abstract class InstallerActivity : AppCompatActivity() {
             }
     }
 
-    override fun onSaveInstanceState(out: Bundle) {
-        out.putString("auto", autoRepo)
-        out.putString("install", installRepo)
-        out.putString("permission", permissionRepo)
-        out.putLong("install_code", installCode)
-        out.putBoolean("awaiting", awaitingResult)
-        out.putString("shutter_permission_repo", shutterPermissionRepo)
-        out.putBoolean("shutter_permission_install", shutterPermissionForInstall)
-        out.putString("install_permission_repo", installPermissionRepo)
-        out.putString("install_permission_mode", installPermissionMode)
-        out.putString("settings_permission_mode", settingsPermissionMode)
-        out.putString("last_install_mode", lastInstallMode)
-        out.putStringArrayList("queue", ArrayList<String?>(queue))
-        super.onSaveInstanceState(out)
-    }
-
     private companion object {
-        const val SHUTTER_PERMISSION_REQUEST = 105
-        const val INSTALL_PERMISSION_REQUEST = 106
-        const val SETTINGS_PERMISSION_REQUEST = 107
+        const val SOURCE_SETTINGS = 101
+        const val INSTALL_RESULT = 102
+        private var permissionRequest = 104
+
+        /** コールバックは画面を保持せず、要求ごとの番号で一度だけ処理する。 */
+        fun requestAccess(state: ManagerState, result: (Boolean) -> Unit) {
+            val request = ++permissionRequest
+            lateinit var listener: Shizuku.OnRequestPermissionResultListener
+            listener = Shizuku.OnRequestPermissionResultListener { code, permission ->
+                if (code == request && Shizuku.removeRequestPermissionResultListener(listener)) {
+                    result(permission == PackageManager.PERMISSION_GRANTED)
+                }
+            }
+            val granted = try {
+                if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) true
+                else if (Shizuku.shouldShowRequestPermissionRationale()) false
+                else {
+                    Shizuku.addRequestPermissionResultListener(listener, state.main)
+                    Shizuku.requestPermission(request)
+                    return
+                }
+            } catch (_: RuntimeException) {
+                Shizuku.removeRequestPermissionResultListener(listener)
+                false
+            }
+            result(granted)
+        }
+
+        fun startPrivileged(state: ManagerState, app: AppEntry, mode: Mode) {
+            val context = state.context
+            val job = state.installs
+            val generation = job.generation
+            val ready = job.ready
+            val shutter = ShutterMuteSetup.supports(app)
+            job.step = Step.WORKING
+            if (!shutter)
+                Toast.makeText(context, context.getString(R.string.installer_installing, app.title), Toast.LENGTH_SHORT).show()
+            state.operations.execute {
+                var installed = false
+                val failure = runCatching {
+                    if (ready != null) {
+                        if (shutter) ShutterMuteSetup.install(context, app, ready, mode)
+                        else AppInstaller.installPrivileged(context, app, ready, mode)
+                        installed = true
+                        ReadyStore.clear(context, app, ready)
+                    }
+                    if (shutter) ShutterMuteSetup.grantPermission(context, app, mode)
+                }.exceptionOrNull()
+                if (failure is ApkVerifier.Rejected && ready != null) ReadyStore.clear(context, app, ready)
+                InstalledApp.invalidate()
+                state.main.post {
+                    if (generation == job.generation) {
+                        if (failure == null) {
+                            val success = if (shutter) context.getString(R.string.shutter_granted)
+                                else context.getString(R.string.installer_installed, app.title)
+                            Toast.makeText(context, success, Toast.LENGTH_SHORT).show()
+                            job.complete()
+                        } else {
+                            val detail = if (failure is ApkVerifier.Rejected) Ui.error(context, failure.reason)
+                                else failure.cause?.localizedMessage ?: failure.localizedMessage.orEmpty()
+                            val resource = when {
+                                !shutter -> R.string.installer_privileged_failed
+                                installed -> R.string.shutter_installed_grant_failed
+                                ready != null -> R.string.shutter_install_failed
+                                else -> R.string.shutter_grant_failed
+                            }
+                            job.reset(context.getString(resource, detail))
+                        }
+                    }
+                    state.notifyChanged()
+                }
+            }
+        }
     }
 }

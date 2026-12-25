@@ -31,6 +31,12 @@ import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONException
 
+internal fun licenseText(item: org.json.JSONObject, read: (String) -> String): String {
+    val body = read(item.getString("asset"))
+    val common = item.optString("commonAsset")
+    return if (common.isBlank()) body else body.trimEnd() + "\n\n" + read(common)
+}
+
 class LicensesActivity : AppCompatActivity() {
     private lateinit var toolbar: MaterialToolbar
     private lateinit var content: LinearLayout
@@ -292,7 +298,6 @@ class LicensesActivity : AppCompatActivity() {
                 else -> item.getString("title")
             }
             val notice = item.optString("notice")
-            val asset = item.getString("asset")
             add(
                 LicenseEntry(
                     id, title, item.getString("license"),
@@ -302,7 +307,7 @@ class LicensesActivity : AppCompatActivity() {
                     notice = if (notice.isBlank()) null else {
                         { if (notice.startsWith("legal/")) readAsset(notice) else notice }
                     },
-                ) { readAsset(asset) }
+                ) { licenseText(item, ::readAsset) }
             )
         }
     }

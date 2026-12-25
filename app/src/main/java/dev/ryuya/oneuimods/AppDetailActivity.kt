@@ -17,7 +17,6 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.widget.LinearLayout
 import android.widget.LinearLayout.LayoutParams
-import android.widget.Toast
 import androidx.core.widget.NestedScrollView
 import com.google.android.material.R as MR
 import com.google.android.material.appbar.MaterialToolbar
@@ -29,13 +28,23 @@ import java.util.List
 import kotlin.math.max
 
 class AppDetailActivity : InstallerActivity() {
+    private companion object {
+        val headingPattern = Regex("^#{1,6}\\s+")
+        val bulletPattern = Regex("^[-*] ")
+    }
+
     private var app: AppEntry? = null
     private var body: LinearLayout? = null
     private var scroll: NestedScrollView? = null
     private var toolbar: MaterialToolbar? = null
     private var hero: View? = null
     private var savedScroll: Int = 0
-    private var renderedKey: String = ""
+    private data class DetailKey(
+        val status: String?, val installed: InstalledApp?, val release: Release?,
+        val downloading: Boolean, val active: Boolean, val error: String?,
+        val shutterPermission: Boolean, val previous: InstalledApp?,
+    )
+    private var renderedKey: DetailKey? = null
     private var downloadProgress: MaterialTextView? = null
 
     public override fun onCreate(saved: Bundle?) {
@@ -49,7 +58,7 @@ class AppDetailActivity : InstallerActivity() {
         val root = Ui.root(this, app!!.title, true)
         setTitle(app!!.title)
         toolbar = root.getChildAt(0) as MaterialToolbar?
-        // The large in-page title is the heading; the toolbar shows it only once that scrolls away.
+        // 画面内の見出しが隠れたときだけツールバーにタイトルを表示する。
         toolbar!!.setTitle(null)
         scroll = NestedScrollView(this)
         scroll!!.setClipToPadding(false)
@@ -71,7 +80,7 @@ class AppDetailActivity : InstallerActivity() {
         toolbar?.setTitle(if (hero != null && y > limit) app!!.title else null)
     }
 
-    /* Presentation helpers shared in shape with the main screen. */
+    /* メイン画面と書式と余白を揃える。 */
     private fun styled(text: CharSequence?, appearance: Int, muted: Boolean): MaterialTextView {
         val view = Ui.text(this, text, false)
         view.setTextAppearance(appearance)
@@ -91,7 +100,7 @@ class AppDetailActivity : InstallerActivity() {
         parent.addView(button, spaced(top))
     }
 
-    /* A key line inside the versions group, with an optional trailing pill. */
+    /* バージョン欄の一行。必要に応じて末尾に状態を付ける。 */
     private fun fact(parent: LinearLayout, text: String, pill: String?, pillTone: Int) {
         if (parent.getChildCount() > 0) Ui.divider(this, parent, 16)
         val line = LinearLayout(this)
@@ -110,22 +119,27 @@ class AppDetailActivity : InstallerActivity() {
         parent.addView(line, LayoutParams(-1, -2))
     }
 
+    override fun refreshProgress() {
+        val manager = state!!
+        if (manager.downloadRepo == app?.repo)
+            downloadProgress?.text = getString(R.string.download_progress, app?.title, manager.downloadPercent)
+    }
+
     override fun refreshView() {
         if (body == null) return
-        val currentRelease = state!!.release(app!!)
-        val shutterNeedsPermission = ShutterMuteSetup.needsPermission(this, app!!)
-        val previous = PackageMigration.previous(this, app!!)
-        val key: String =
-            (AppStatus.label(this, state!!, app!!) +
-                InstalledApp.read(this, app!!) +
-                (if (currentRelease == null) "" else currentRelease.tag) +
-                state!!.downloading +
-                state!!.downloadError + shutterNeedsPermission + previous)
+        val manager = state!!
+        val entry = app!!
+        val release = manager.release(entry)
+        val installed = InstalledApp.read(this, entry)
+        val ready = ReadyStore.read(this, entry)
+        val status = AppStatus.label(this, manager, entry, ready)
+        val shutterNeedsPermission = ShutterMuteSetup.needsPermission(this, entry)
+        val previous = PackageMigration.previous(this, entry)
+        val downloadError = manager.downloadError?.takeIf { it.repo == entry.repo }?.reason
+        val key = DetailKey(status, installed, release, manager.downloading, manager.downloadRepo == entry.repo,
+            downloadError, shutterNeedsPermission, previous)
         if (key == renderedKey) {
-            if (downloadProgress != null)
-                downloadProgress!!.setText(
-                    getString(R.string.download_progress, app!!.title, state!!.downloadPercent)
-                )
+            refreshProgress()
             return
         }
         renderedKey = key
@@ -133,10 +147,6 @@ class AppDetailActivity : InstallerActivity() {
         val y = max(savedScroll, scroll!!.getScrollY())
         savedScroll = 0
         body!!.removeAllViews()
-        val installed = InstalledApp.read(this, app!!)
-        val release = state!!.release(app!!)
-        val ready = ReadyStore.read(this, app!!)
-        val status = AppStatus.label(this, state!!, app!!)
         val tone =
             when {
                 ready != null || state!!.update(app!!) -> Ui.TONE_ACCENT
@@ -144,7 +154,7 @@ class AppDetailActivity : InstallerActivity() {
                 else -> Ui.TONE_NEUTRAL
             }
 
-        // Identity: icon, name, one-line purpose and the current status pill.
+        // アイコン、アプリ名、説明と状態をまとめる。
         val header = LinearLayout(this)
         header.setGravity(Gravity.CENTER_VERTICAL)
         var fallback = false
@@ -177,7 +187,7 @@ class AppDetailActivity : InstallerActivity() {
         body!!.addView(header, LayoutParams(-1, -2))
         hero = header
 
-        // Migration needs an explanation, so it gets a tonal block instead of a pill.
+        // 移行手順は説明が必要なので専用の領域に表示する。
         if (previous != null) {
             val banner = Ui.notice(this, Ui.TONE_WARN)
             val onBanner = Ui.color(this, Ui.onContainerAttr(Ui.TONE_WARN))
@@ -204,7 +214,7 @@ class AppDetailActivity : InstallerActivity() {
                 val uninstall = Ui.button(this, R.string.migration_uninstall_previous, false)!!
                 uninstall.setOnClickListener {
                     if (InstalledApp.fresh(this, app!!)?.enabled == true && PackageMigration.trustedReplacement(this, app!!)) {
-                        startActivity(
+                        Ui.launch(this,
                             Intent(
                                 Intent.ACTION_DELETE,
                                 Uri.fromParts("package", app!!.migration!!.previousPackage, null),
@@ -218,7 +228,7 @@ class AppDetailActivity : InstallerActivity() {
             body!!.addView(banner, spaced(20))
         }
 
-        // Versions as a compact, aligned fact list.
+        // インストール済みの版と配布中の版を揃えて表示する。
         if (installed != null || release != null) {
             val facts = Ui.group(this, body!!, 20)
             if (installed != null)
@@ -232,7 +242,7 @@ class AppDetailActivity : InstallerActivity() {
                 )
         }
 
-        // One primary action, then secondary actions side by side.
+        // 主な操作を先に表示し、補助操作は横に並べる。
         if (ready != null) {
             body!!.addView(
                 styled(getString(R.string.verified), MR.style.TextAppearance_Material3_BodySmall, true),
@@ -263,11 +273,11 @@ class AppDetailActivity : InstallerActivity() {
             downloadProgress!!.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE)
             body!!.addView(downloadProgress, spaced(8))
         }
-        if (!state!!.downloadError.isEmpty()) {
+        if (downloadError != null) {
             val box = Ui.notice(this, Ui.TONE_ERROR)
             val error =
                 styled(
-                    Ui.error(this, state!!.downloadError),
+                    Ui.error(this, downloadError),
                     MR.style.TextAppearance_Material3_BodyMedium,
                     false,
                 )
@@ -281,16 +291,19 @@ class AppDetailActivity : InstallerActivity() {
             val open = Ui.tonal(this, R.string.open_app)
             open.setOnClickListener(
                 OnClickListener { v: View? ->
-                    val i = getPackageManager().getLaunchIntentForPackage(app!!.packageName!!)
-                    if (i != null) startActivity(i)
-                    else Toast.makeText(this, R.string.app_missing, Toast.LENGTH_SHORT).show()
+                    val launch = try {
+                        packageManager.getLaunchIntentForPackage(entry.packageName!!)
+                    } catch (_: SecurityException) {
+                        null
+                    }
+                    Ui.launch(this, launch)
                 }
             )
             pair.addView(open, LayoutParams(0, -2, 1f))
             val info = Ui.button(this, R.string.app_info, false)
             info!!.setOnClickListener(
                 OnClickListener { v: View? ->
-                    startActivity(
+                    Ui.launch(this,
                         Intent(
                             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.parse("package:" + app!!.packageName),
@@ -309,10 +322,10 @@ class AppDetailActivity : InstallerActivity() {
             action(body!!, grant, 8)
         }
 
-        // Release notes read as a document section, not another card.
+        // 更新内容は独立した節にする。
         val notesHeading = Ui.section(this, body!!, getString(R.string.whats_new), 32)
         notesHeading.setAccessibilityHeading(true)
-        // Document text runs at the page edge; keep its label on the same edge.
+        // 本文と見出しの左端を揃える。
         notesHeading.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0)
         val text = styled("", MR.style.TextAppearance_Material3_BodyLarge, false)
         text.setLineSpacing(Ui.dp(this, 4).toFloat(), 1f)
@@ -348,15 +361,11 @@ class AppDetailActivity : InstallerActivity() {
         )
     }
 
-    /*
-     * Small, non-executable Markdown subset for headings, bullets and emphasis. Full notes stay
-     * linked. Wrapped bullet lines hang under their text rather than under the bullet.
-     */
+    /* 見出し、箇条書き、強調だけを整形する。箇条書きの折り返し位置を本文に揃える。 */
     private fun renderNotes(input: String?, bulletIndent: Int): CharSequence? {
         if (input == null || TextCompatibility.isBlank(input)) return getString(R.string.no_notes)
         val out = SpannableStringBuilder()
-        // A heading should sit closer to its own paragraph than to the previous section, so
-        // blank lines directly after a heading (and repeated blank lines) are dropped.
+        // 見出し直後の空行と重複する空行を省く。
         var skipBlank = true
         for (line in TextCompatibility.split(input, "\\R")) {
             val blank = TextCompatibility.isBlank(line)
@@ -365,8 +374,8 @@ class AppDetailActivity : InstallerActivity() {
             skipBlank = blank || heading
             val clean =
                 line
-                    .replaceFirst("^#{1,6}\\s+".toRegex(), "")
-                    .replaceFirst("^[-*] ".toRegex(), "• ")
+                    .replaceFirst(headingPattern, "")
+                    .replaceFirst(bulletPattern, "• ")
                     .replace("**", "")
                     .replace("`", "")
             val start = out.length

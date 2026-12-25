@@ -4,7 +4,7 @@ import dalvik.system.PathClassLoader
 import java.lang.reflect.InvocationTargetException
 
 /**
- * Release-APK text/model fixtures. Creates no window, recorder, camera, network or app component.
+ * リリース APK の文字列とモデルを検証する。画面、録音、カメラ、通信、アプリの各コンポーネントは使用しない。
  */
 object TextContractProbe {
     @JvmStatic
@@ -15,7 +15,7 @@ object TextContractProbe {
         check(args.size % 2 == 0)
         for (index in args.indices step 2) {
             val packageName = args[index]
-            // Match an application's boot parent; do not substitute the probe's Kotlin runtime.
+            // アプリと同じ親クラスローダーを使い、検証用の Kotlin ランタイムが混入しないようにする。
             val loader = PathClassLoader(args[index + 1], ClassLoader.getSystemClassLoader().parent)
             val helper = Class.forName("$packageName.TextCompatibility", true, loader)
             val instance = helper.getField("INSTANCE").get(null)

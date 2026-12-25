@@ -17,8 +17,8 @@ data class Release(
     val versionName: String?,
 ) {
     @JvmRecord
-    data class Asset(val name: String?, val url: String?, val digest: String?, val size: Long) {
-        override fun toString(): String = "Asset[name=$name, url=$url, digest=$digest, size=$size]"
+    data class Asset(val name: String?, val url: String?, val digest: String?, val size: Long, val id: Long = 0) {
+        override fun toString(): String = "Asset[name=$name, url=$url, digest=$digest, size=$size, id=$id]"
     }
 
     override fun toString(): String =

@@ -2,70 +2,139 @@ package dev.ryuya.oneuimods
 
 import android.content.Context
 import java.io.File
-import kotlin.jvm.JvmRecord
-import kotlin.jvm.JvmStatic
-import org.json.JSONException
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import org.json.JSONObject
 
 object ReadyStore {
-    @JvmStatic
-    fun folder(c: Context): File {
-        val folder = File(c.getFilesDir(), "updates")
-        check(!(!folder.isDirectory() && !folder.mkdirs())) { "Cannot create update folder" }
-        return folder
+    private val cache = mutableMapOf<String, Ready?>()
+
+    private fun storageName(app: AppEntry): String =
+        requireNotNull(if (app.migration != null) app.packageName else app.repo)
+
+    private fun folder(context: Context) = File(context.filesDir, "updates")
+
+    internal fun createPartial(context: Context): File = createPartial(folder(context))
+
+    internal fun createPartial(directory: File): File {
+        if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory)
+            throw IOException("Cannot create update folder")
+        return File.createTempFile("download-", ".part.apk", directory)
     }
 
-    private fun storageName(app: AppEntry): String? =
-        if (app.migration != null) app.packageName else app.repo
+    internal data class Ready(
+        val file: File,
+        val code: Long,
+        val version: String,
+        val digest: String,
+        val tag: String,
+        val prerelease: Boolean,
+        val assetId: Long,
+        val url: String,
+        val name: String,
+        val size: Long,
+    ) {
+        fun matches(release: Release?, includePreview: Boolean): Boolean {
+            val asset = release?.apk ?: return false
+            if (prerelease && !includePreview || prerelease != release.preview || tag != release.tag ||
+                assetId != asset.id || url != asset.url || name != asset.name || size != asset.size ||
+                release.versionCode > 0 && release.versionCode != code
+            ) return false
+            val expected = asset.digest.orEmpty().removePrefix("sha256:")
+            return !ReleasePolicy.sha256.matches(expected) || digest.equals(expected, ignoreCase = true)
+        }
 
-    @JvmStatic
-    fun file(c: Context, app: AppEntry): File? {
-        return File(ReadyStore.folder(c), storageName(app) + ".apk")
+        fun encode(): String = JSONObject()
+            .put("code", code).put("version", version).put("sha256", digest)
+            .put("tag", tag).put("prerelease", prerelease).put("assetId", assetId)
+            .put("url", url).put("name", name).put("size", size).toString()
     }
 
-    @JvmStatic
-    fun read(c: Context, app: AppEntry): ReadyStore.Ready? {
-        try {
-            val data =
-                JSONObject(ManagerState.get(c)!!.preferences.getString("ready_" + storageName(app), "{}"))
-            val file = ReadyStore.file(c, app)
-            if (!file!!.isFile()) return null
-            val installed = InstalledApp.read(c, app)
-            val code = data.getLong("code")
-            if (installed != null && installed.code >= code) {
-                ReadyStore.clear(c, app)
-                return null
-            }
-            return ReadyStore.Ready(file, code, data.getString("version"), data.getString("sha256"))
-        } catch (missing: JSONException) {
-            return null
+    /** 旧形式や不完全な保存情報からチャンネルを推測しない。 */
+    internal fun restore(file: File, raw: String?): Ready? {
+        if (raw == null) return null
+        return try {
+            if (!file.isFile) return null
+            val data = JSONObject(raw)
+            val ready = Ready(
+                file, data.getLong("code"), (data.opt("version") as? String).orEmpty(),
+                data.getString("sha256"), data.getString("tag"), data.getBoolean("prerelease"),
+                data.getLong("assetId"), data.getString("url"), data.getString("name"), data.getLong("size"),
+            )
+            ready.takeIf { it.code > 0 && it.size == file.length() && ReleasePolicy.sha256.matches(it.digest) }
+        } catch (_: Exception) {
+            null
         }
     }
 
-    @JvmStatic
-    @Throws(JSONException::class)
-    fun save(c: Context?, app: AppEntry, verified: ApkVerifier.Verified) {
-        val data =
-            JSONObject()
-                .put("code", verified.code)
-                .put("version", verified.version)
-                .put("sha256", verified.sha256)
-        ManagerState.get(c!!)!!
-            .preferences
-            .edit()
-            .putString("ready_" + storageName(app), data.toString())
-            .apply()
+    @Synchronized
+    internal fun invalidate() = cache.clear()
+
+    @Synchronized
+    internal fun read(context: Context, app: AppEntry): Ready? {
+        val manager = ManagerState.get(context)!!
+        val release = manager.release(app) ?: return null
+        val key = storageName(app)
+        if (key !in cache) {
+            cache[key] = try {
+                val raw = manager.preferences.getString("ready_$key", null)
+                if (raw == null) null else restore(File(folder(context), "$key.apk"), raw)
+            } catch (_: SecurityException) {
+                null
+            }
+        }
+        val ready = cache[key] ?: return null
+        if ((InstalledApp.read(context, app)?.code ?: -1) >= ready.code) {
+            clear(context, app, ready)
+            return null
+        }
+        return ready.takeIf { it.matches(release, manager.previews()) }
     }
 
-    @JvmStatic
-    fun clear(c: Context, app: AppEntry) {
-        ManagerState.get(c)!!.preferences.edit().remove("ready_" + storageName(app)).apply()
-        ReadyStore.file(c, app)!!.delete()
+    /** 検証中に候補や保存ファイルが変わった場合はインストーラーへ渡さない。 */
+    internal fun requireCurrent(context: Context, app: AppEntry, ready: Ready) {
+        if (read(context, app) != ready) throw ApkVerifier.Rejected("version")
     }
 
-    @JvmRecord
-    data class Ready(val file: File?, val code: Long, val version: String?, val digest: String?) {
-        override fun toString(): String =
-            "Ready[file=$file, code=$code, version=$version, digest=$digest]"
+    @Synchronized
+    internal fun save(
+        context: Context,
+        app: AppEntry,
+        partial: File,
+        release: Release,
+        verified: ApkVerifier.Verified,
+    ) {
+        val key = storageName(app)
+        val target = File(folder(context), "$key.apk")
+        val asset = requireNotNull(release.apk)
+        val ready = Ready(
+            target, verified.code, verified.version.orEmpty(), requireNotNull(verified.sha256),
+            requireNotNull(release.tag), release.preview, asset.id, requireNotNull(asset.url),
+            requireNotNull(asset.name), asset.size,
+        )
+        val manager = ManagerState.get(context)!!
+        val encoded = ready.encode()
+        if (!ready.matches(manager.release(app), manager.previews())) throw ApkVerifier.Rejected("version")
+        Files.move(partial.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        manager.preferences.edit().putString("ready_$key", encoded).apply()
+        cache[key] = ready
+    }
+
+    /** 古い検証結果で後から保存された別の APK を消さない。 */
+    @Synchronized
+    internal fun clear(context: Context, app: AppEntry, expected: Ready) {
+        val key = storageName(app)
+        val prefs = ManagerState.get(context)!!.preferences
+        if (key in cache) {
+            if (cache[key] != expected) return
+        } else if (prefs.getString("ready_$key", null) != expected.encode()) return
+        prefs.edit().remove("ready_$key").apply()
+        cache[key] = null
+        try {
+            expected.file.delete()
+        } catch (_: SecurityException) {
+            // 保存情報は削除済みなので、残ったファイルはインストール対象にならない。
+        }
     }
 }

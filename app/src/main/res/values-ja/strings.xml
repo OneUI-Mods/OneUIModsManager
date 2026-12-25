@@ -69,6 +69,7 @@
     <string name="preparing">ダウンロードを準備中</string>
     <string name="cancel">キャンセル</string>
     <string name="error_title">操作を続けられませんでした</string>
+    <string name="error_storage">更新ファイルを保存できませんでした。空き容量を確認して再試行してください。</string>
     <string name="error_network">ダウンロードを完了できませんでした。接続を確認して再試行してください。</string>
     <string name="error_hash">ダウンロードしたファイルのSHA-256が公開値と一致しません。</string>
     <string name="error_signature">APKの証明書がこのアプリのものと一致しません。</string>
@@ -79,6 +80,7 @@
     <string name="error_missing_hash">このリリースには照合用のSHA-256がありません。GitHubのリリースで配布内容を確認してください。</string>
     <string name="error_debug">デバッグ用・テスト用APKはこの管理アプリからインストールできません。</string>
     <string name="error_canceled">ダウンロードを中止しました</string>
+    <string name="installer_busy">別のインストール操作が進行中です。</string>
     <string name="install_failed">Androidのインストール画面を開けませんでした。</string>
     <string name="install_canceled">インストールを中止しました</string>
     <string name="shutter_setup_title">Galaxy Shutter Muteのセットアップ</string>

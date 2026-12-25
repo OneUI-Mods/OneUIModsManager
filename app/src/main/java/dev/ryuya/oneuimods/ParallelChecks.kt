@@ -9,7 +9,7 @@ import java.util.function.Function
 import kotlin.jvm.JvmRecord
 import kotlin.jvm.JvmStatic
 
-/* Bounds concurrent requests and stops launching work when a server asks us to wait. */
+/* 同時通信数を制限し、サーバーから待機を求められたら新規要求を止める。 */
 object ParallelChecks {
     @JvmStatic
     @Throws(InterruptedException::class)
@@ -45,7 +45,7 @@ object ParallelChecks {
                 completed++
                 successful = successful and result!!.successful
                 throttled = throttled || result!!.stop
-                onCompleted.accept(result) // Coordinator thread owns progress and throttle state.
+                onCompleted.accept(result) // 進捗と通信制限は調整用スレッドだけが更新する。
             }
             return ParallelChecks.Summary(successful && completed == items.size, completed)
         } finally {

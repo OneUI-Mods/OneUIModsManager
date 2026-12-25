@@ -4,7 +4,7 @@ import java.lang.reflect.InvocationTargetException
 import java.nio.file.Files
 import java.nio.file.Path
 
-/** Compare record equality, hashing, construction and text with shared JVM primitive inputs. */
+/** 同じ JVM プリミティブ値を使ってレコードの等価性、ハッシュ、生成と文字列表現を比較する。 */
 object RecordContracts {
     private fun construct(
         constructor: java.lang.reflect.Constructor<*>,

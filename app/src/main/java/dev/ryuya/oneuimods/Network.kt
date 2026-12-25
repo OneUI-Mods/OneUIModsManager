@@ -10,16 +10,17 @@ import kotlin.jvm.JvmRecord
 import kotlin.jvm.JvmStatic
 
 object Network {
-    @JvmStatic
-    @Throws(IOException::class)
-    fun open(address: String?, accept: String?, etag: String?): HttpURLConnection? =
-        openWithFactory(address, accept, etag) { it.openConnection() as HttpURLConnection }
+    internal fun open(address: String?, run: DownloadRun): HttpURLConnection =
+        openWithFactory(address, "application/octet-stream", null, track = run::track) {
+            it.openConnection() as HttpURLConnection
+        }
 
     internal fun openWithFactory(
         initialAddress: String?,
         accept: String?,
         etag: String?,
         token: String? = null,
+        track: ((HttpURLConnection) -> Unit)? = null,
         create: (URL) -> HttpURLConnection,
     ): HttpURLConnection {
         val origin = URL(initialAddress)
@@ -33,6 +34,7 @@ object Network {
             ) throw IOException("Unsupported download origin")
             val connection = create(url)
             try {
+                track?.invoke(connection)
                 connection.instanceFollowRedirects = false
                 connection.connectTimeout = 15000
                 connection.readTimeout = 20000
@@ -84,8 +86,11 @@ object Network {
 
     @JvmStatic
     @Throws(IOException::class)
-    fun text(url: String?, etag: String?, limit: Int, token: String? = null): Response? {
-        val c = openWithFactory(url, "application/vnd.github+json", etag, token) {
+    fun text(
+        url: String?, etag: String?, limit: Int, token: String? = null,
+        track: ((HttpURLConnection) -> Unit)? = null,
+    ): Response? {
+        val c = openWithFactory(url, "application/vnd.github+json", etag, token, track) {
             it.openConnection() as HttpURLConnection
         }
         try {

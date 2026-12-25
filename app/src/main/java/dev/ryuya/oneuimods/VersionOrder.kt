@@ -9,6 +9,7 @@ import kotlin.math.min
 
 /* バージョンの各要素を数値として比較し、同じ場合はプレリリース識別子で順序を決める。 */
 object VersionOrder {
+    private val digits = Regex("[0-9]+")
     private val FORMAT: Pattern? =
         Pattern.compile("^[vV]?(\\d+(?:\\.\\d+)*)(?:-([0-9A-Za-z.-]+))?(?:\\+[0-9A-Za-z.-]+)?$")
 
@@ -33,8 +34,8 @@ object VersionOrder {
         val ps = TextCompatibility.split(p, "\\.")
         val qs = TextCompatibility.split(q, "\\.")
         for (i in 0 until min(ps.size, qs.size)) {
-            val pn = ps[i].matches("[0-9]+".toRegex())
-            val qn = qs[i].matches("[0-9]+".toRegex())
+            val pn = ps[i].matches(digits)
+            val qn = qs[i].matches(digits)
             val c: Int =
                 if (pn && qn) BigInteger(ps[i]).compareTo(BigInteger(qs[i]))
                 else if (pn != qn) (if (pn) -1 else 1) else ps[i].compareTo(qs[i])

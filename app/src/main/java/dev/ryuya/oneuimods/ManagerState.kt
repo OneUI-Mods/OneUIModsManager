@@ -8,10 +8,7 @@ import java.io.File
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.util.HashSet
-import java.util.List
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ExecutorService
 import java.util.function.Consumer
 import java.util.function.Function
 import kotlin.concurrent.Volatile
@@ -20,20 +17,22 @@ import kotlin.jvm.JvmField
 import kotlin.jvm.JvmStatic
 import kotlin.jvm.Synchronized
 
-/* Application-scoped state; no Activity references survive a detached UI. */
+/* アプリ全体の状態を保持し、画面の切り離し後に Activity を参照しない。 */
 class ManagerState private constructor(c: Context) {
     @JvmField val context: Context
     @JvmField val preferences: SharedPreferences
     @JvmField val main: Handler = Handler(Looper.getMainLooper())
-    @JvmField val worker: ExecutorService? = BackgroundExecutors.serial("OneUiUpdateChecks")
-    @JvmField
-    val feeds: MutableMap<String?, MutableList<Release?>?> =
-        ConcurrentHashMap<String?, MutableList<Release?>?>()
+    internal val operations = BackgroundExecutors.serial("OneUiOperations")
+    private val checks = BackgroundExecutors.serial("OneUiUpdateChecks")
+    private var cacheScheduled = false
+    private val feeds = ConcurrentHashMap<String, ReleaseMetadata.Feed>()
+    internal val selection = InstallerPreference.Selection()
+    internal val installs = InstallSession()
     @JvmField val errors: MutableMap<String?, String?> = ConcurrentHashMap<String?, String?>()
-    @JvmField val listeners: MutableSet<Runnable?> = HashSet<Runnable?>()
+    private val listeners = mutableMapOf<Runnable, Runnable>()
     private val uiUpdate =
         CoalescedUpdate({ main.post(it) }) {
-            for (listener in List.copyOf<Runnable?>(listeners)) listener?.run()
+            for (listener in listeners.keys.toList()) listener.run()
         }
     @JvmField @Volatile var apps: MutableList<AppEntry?>? = java.util.List.of<AppEntry?>()
     @JvmField @Volatile var checking: Boolean = false
@@ -41,7 +40,9 @@ class ManagerState private constructor(c: Context) {
     @JvmField @Volatile var downloadRepo: String = ""
     @JvmField @Volatile var downloadPercent: Int = 0
     @JvmField @Volatile var downloading: Boolean = false
-    @JvmField @Volatile var downloadError: String = ""
+    internal data class DownloadError(val repo: String, val reason: String)
+    @Volatile internal var downloadError: DownloadError? = null
+    @Volatile private var credentialGeneration = 0L
     @JvmField @Volatile var retryAt: Long = 0
     private val credentials: GitHubCredentialStore
     @Volatile private var credentialUnreadable = false
@@ -56,15 +57,32 @@ class ManagerState private constructor(c: Context) {
         } catch (e: Exception) {
             throw IllegalStateException("Bundled catalog is invalid", e)
         }
-        for (app in apps!!) loadCached(app!!)
     }
 
-    fun add(listener: Runnable?) {
-        listeners.add(listener)
+    /** 初回表示後に一度だけ読み込み、同じワーカーの通信結果を古いキャッシュで上書きしない。 */
+    @Synchronized
+    fun loadCaches() {
+        if (cacheScheduled) return
+        cacheScheduled = true
+        checks.execute {
+            for (app in apps.orEmpty().filterNotNull()) loadCached(app)
+            notifyChanged()
+        }
     }
 
-    fun remove(listener: Runnable?) {
+    fun add(listener: Runnable, progress: Runnable) {
+        listeners[listener] = progress
+    }
+
+    fun remove(listener: Runnable) {
         listeners.remove(listener)
+    }
+
+    /** メインスレッドで進捗表示だけを更新し、一覧集計や APK の読み取りを省く。 */
+    fun showProgress(percent: Int) {
+        if (downloadPercent == percent) return
+        downloadPercent = percent
+        for (progress in listeners.values.toList()) progress.run()
     }
 
     fun notifyChanged() {
@@ -75,13 +93,7 @@ class ManagerState private constructor(c: Context) {
         return preferences.getBoolean("previews", true)
     }
 
-    fun release(app: AppEntry): Release? {
-        val releases = feeds.getOrDefault(app.repo, java.util.List.of<Release?>())!!
-        val compatible = app.migration?.let { migration ->
-            releases.filter(migration::includes).toMutableList()
-        } ?: releases
-        return ReleasePolicy.choose(compatible, previews())
-    }
+    fun release(app: AppEntry): Release? = feeds[app.repo]?.candidates?.select(previews())
 
     fun find(repo: String?): AppEntry? {
         for (app in apps!!) if (app!!.repo.equals(repo)) return app
@@ -109,21 +121,24 @@ class ManagerState private constructor(c: Context) {
             onComplete(false)
             return
         }
-        worker!!.execute {
+        operations.execute {
             val saved = runCatching {
                 val previous = runCatching { credentials.read() }
                 if (previous.isFailure || previous.getOrNull() != token) {
                     credentials.save(token)
-                    credentialUnreadable = false
-                    val edit = preferences.edit()
-                        .remove(GITHUB_REJECTED)
-                        .remove(LAST_ATTEMPT)
-                        .remove("last_check")
-                    for (key in preferences.all.keys) {
-                        if (key.startsWith("etag_") || key.startsWith("checked_") || key.startsWith("attempted_"))
-                            edit.remove(key)
+                    synchronized(this) {
+                        credentialGeneration++
+                        credentialUnreadable = false
+                        val edit = preferences.edit()
+                            .remove(GITHUB_REJECTED)
+                            .remove(LAST_ATTEMPT)
+                            .remove("last_check")
+                        for (key in preferences.all.keys) {
+                            if (key.startsWith("etag_") || key.startsWith("checked_") || key.startsWith("attempted_"))
+                                edit.remove(key)
+                        }
+                        edit.apply()
                     }
-                    edit.apply()
                 }
             }.isSuccess
             main.post {
@@ -144,22 +159,31 @@ class ManagerState private constructor(c: Context) {
             GitHubRefreshPolicy.recent(now, preferences.getLong(LAST_ATTEMPT, 0), GitHubRefreshPolicy.MIN_INTERVAL) ||
             (!force && GitHubRefreshPolicy.recent(now, preferences.getLong("last_check", 0), GitHubRefreshPolicy.AUTO_INTERVAL))
         ) return
+        loadCaches()
+        val generation = credentialGeneration
         checking = true
         completed = 0
         retryAt = 0
         preferences.edit().putLong(LAST_ATTEMPT, now).apply()
         notifyChanged()
-        worker!!.execute {
+        checks.execute {
             try {
                 val token = runCatching { credentials.read() }.getOrElse {
-                    credentialUnreadable = true
+                    if (generation == credentialGeneration) credentialUnreadable = true
                     return@execute
                 }
+                if (generation != credentialGeneration) return@execute
                 credentialUnreadable = false
                 if (preferences.getLong(GITHUB_RETRY_AT, 0) > System.currentTimeMillis() ||
                     (token != null && preferences.getBoolean(GITHUB_REJECTED, false))) return@execute
                 val catalogLoaded = try {
-                    apps = Catalog.refresh(context)
+                    val next = Catalog.refresh(context)
+                    for (entry in next.orEmpty().filterNotNull()) {
+                        val old = find(entry.repo)
+                        if (old?.migration != entry.migration || old?.packageName != entry.packageName)
+                            feeds.remove(entry.repo)
+                    }
+                    apps = next
                     true
                 } catch (ignored: Exception) {
                     false
@@ -176,10 +200,10 @@ class ManagerState private constructor(c: Context) {
                 val summary = ParallelChecks.run<AppEntry?>(
                     ArrayList<AppEntry?>(selected),
                     GitHubRefreshPolicy.concurrency(token != null),
-                    Function { app: AppEntry? -> checkRelease(app!!, token) },
+                    Function { app: AppEntry? -> checkRelease(app!!, token, generation) },
                     Consumer { result: ParallelChecks.Result? ->
                         completed++
-                        if (result!!.retryAt > retryAt) {
+                        if (generation == credentialGeneration && result!!.retryAt > retryAt) {
                             retryAt = result.retryAt
                             preferences.edit().putLong(GITHUB_RETRY_AT, retryAt).apply()
                         }
@@ -190,19 +214,28 @@ class ManagerState private constructor(c: Context) {
                         GitHubRefreshPolicy.recent(System.currentTimeMillis(),
                             preferences.getLong("checked_" + it.repo, 0), GitHubRefreshPolicy.AUTO_INTERVAL)
                     }) {
-                    preferences.edit().putLong("last_check", System.currentTimeMillis()).apply()
+                    synchronized(this) {
+                        if (generation == credentialGeneration)
+                            preferences.edit().putLong("last_check", System.currentTimeMillis()).apply()
+                    }
                 }
             } catch (interrupted: InterruptedException) {
                 Thread.currentThread().interrupt()
             } finally {
-                checking = false
+                synchronized(this) {
+                    checking = false
+                    if (generation != credentialGeneration) refresh(true)
+                }
                 notifyChanged()
             }
         }
     }
 
-    private fun checkRelease(app: AppEntry, token: String?): ParallelChecks.Result {
-        preferences.edit().putLong("attempted_" + app.repo, System.currentTimeMillis()).apply()
+    private fun checkRelease(app: AppEntry, token: String?, generation: Long): ParallelChecks.Result {
+        synchronized(this) {
+            if (generation != credentialGeneration) return ParallelChecks.Result(false, 0, stop = true)
+            preferences.edit().putLong("attempted_" + app.repo, System.currentTimeMillis()).apply()
+        }
         var knownRetryAt = 0L
         try {
             val cache = File(context.filesDir, "release-" + app.repo + ".json")
@@ -215,20 +248,31 @@ class ManagerState private constructor(c: Context) {
                 token,
             )!!
             knownRetryAt = response.retryAt
-            if (!response.unchanged || !feeds.containsKey(app.repo)) {
+            val repo = requireNotNull(app.repo)
+            val existing = if (response.unchanged) feeds[repo] else null
+            val feed = if (existing != null) {
+                ReleaseMetadata.load(context, app, emptyList(), online = true, unchanged = existing)
+            } else {
                 val raw = if (response.unchanged) Io.read(cache) else response.text
                 val parsed = ReleaseMetadata.load(context, app, GitHubReleases.parse(app, raw)!!, true)
                 if (!response.unchanged) Io.write(cache, raw!!)
-                feeds.put(app.repo, parsed)
+                parsed
             }
-            errors.remove(app.repo)
-            preferences.edit().putString(key, response.etag)
-                .putLong("checked_" + app.repo, System.currentTimeMillis()).apply()
+            synchronized(this) {
+                if (generation != credentialGeneration) return ParallelChecks.Result(false, 0, stop = true)
+                feeds[repo] = feed
+                errors.remove(repo)
+                preferences.edit().putString(key, response.etag)
+                    .putLong("checked_$repo", System.currentTimeMillis()).apply()
+            }
             return ParallelChecks.Result(true, knownRetryAt)
         } catch (error: Exception) {
-            errors.put(app.repo, if (error is Network.Failure) "HTTP " + error.status else "offline")
             val rejected = token != null && error is Network.Failure && error.status == 401
-            if (rejected) preferences.edit().putBoolean(GITHUB_REJECTED, true).apply()
+            synchronized(this) {
+                if (generation != credentialGeneration) return ParallelChecks.Result(false, 0, stop = true)
+                errors[app.repo] = if (error is Network.Failure) "HTTP " + error.status else "offline"
+                if (rejected) preferences.edit().putBoolean(GITHUB_REJECTED, true).apply()
+            }
             val retry = maxOf(knownRetryAt, (error as? Network.Failure)?.retryAt ?: 0)
             val disconnected = error is UnknownHostException || error is ConnectException ||
                 error is SocketTimeoutException || error is SSLException
@@ -238,18 +282,9 @@ class ManagerState private constructor(c: Context) {
 
     private fun loadCached(app: AppEntry) {
         try {
-            feeds.put(
-                app.repo,
-                ReleaseMetadata.load(
-                    context,
-                    app,
-                    GitHubReleases.parse(
-                        app,
-                        Io.read(File(context.getFilesDir(), "release-" + app.repo + ".json")),
-                    )!!,
-                    false,
-                ),
-            )
+            val repo = requireNotNull(app.repo)
+            val raw = Io.readIfPresent(File(context.filesDir, "release-$repo.json")) ?: return
+            feeds[repo] = ReleaseMetadata.load(context, app, GitHubReleases.parse(app, raw)!!, false)
         } catch (ignored: Exception) {}
     }
 

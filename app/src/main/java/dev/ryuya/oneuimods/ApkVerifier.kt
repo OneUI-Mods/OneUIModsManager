@@ -38,7 +38,7 @@ object ApkVerifier {
         val digest = ApkVerifier.hash(file)
         if (
             expected == null ||
-                !expected.matches("[a-fA-F0-9]{64}".toRegex()) ||
+                !expected.matches(ReleasePolicy.sha256) ||
                 !digest.equals(expected, ignoreCase = true)
         )
             throw ApkVerifier.Rejected("hash")
@@ -49,7 +49,7 @@ object ApkVerifier {
                 PackageManager.GET_SIGNING_CERTIFICATES,
             )
         if (apk == null) {
-            // The platform parser can reject a future SDK before returning ApplicationInfo.
+            // 新しい SDK が必要な場合は ApplicationInfo を取得する前に解析が失敗することがある。
             val minimumSdk = ManifestMinSdk.read(file)
             if (minimumSdk != null && minimumSdk > Build.VERSION.SDK_INT) throw Rejected("android")
             throw Rejected("package")
@@ -92,7 +92,7 @@ object ApkVerifier {
         }
         if (expectedCode > 0 && expectedCode != apk.getLongVersionCode())
             throw ApkVerifier.Rejected("version")
-        return ApkVerifier.Verified(apk.getLongVersionCode(), apk.versionName, digest)
+        return ApkVerifier.Verified(apk.getLongVersionCode(), apk.versionName.orEmpty(), digest)
     }
 
     @JvmRecord

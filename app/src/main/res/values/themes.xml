@@ -33,7 +33,7 @@
         <item name="android:windowActionModeOverlay">true</item>
     </style>
 
-    <!-- Wrapping contexts that select Material 3 component variants for programmatic views. -->
+    <!-- コードで生成するビューに Material 3 の各スタイルを適用する。 -->
     <style name="ThemeOverlay.Mods.TonalButton" parent="">
         <item name="materialButtonStyle">@style/Widget.Material3.Button.TonalButton</item>
     </style>

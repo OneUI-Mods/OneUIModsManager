@@ -14,7 +14,7 @@ import java.util.ArrayList
 import kotlin.math.max
 import kotlin.math.min
 
-/* Fixed navigation, with independent scrolling and saved positions for every page. */
+/* タブを固定し、ページごとにスクロール位置を保存する。 */
 class SettingsTabs
 constructor(
     context: Context,
@@ -33,7 +33,7 @@ constructor(
         this.saved = saved
         tabs = TabLayout(context)
         tabs.setId(R.id.settings_tabs)
-        // Equal-width tabs read as one stable navigation bar in every language and text size.
+        // 言語や文字サイズにかかわらず各タブの幅を揃える。
         tabs.setTabMode(TabLayout.MODE_FIXED)
         tabs.setTabGravity(TabLayout.GRAVITY_FILL)
         tabs.setTabIndicatorFullWidth(false)

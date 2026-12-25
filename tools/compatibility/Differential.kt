@@ -10,7 +10,7 @@ import java.nio.file.Path
 import java.util.Optional
 import java.util.OptionalInt
 
-/** Bounded, non-I/O comparison of explicitly selected legacy and migrated model methods. */
+/** 明示した移行前後のモデル関数を、入出力なしで範囲を限定して比較する。 */
 object Differential {
     private val texts =
         arrayOf(

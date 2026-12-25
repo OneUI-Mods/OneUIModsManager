@@ -22,21 +22,24 @@ data class AppEntry(
     }
 
     companion object {
+        private val repositoryFormat = Regex("[A-Za-z0-9_.-]{1,100}")
+        private val packageFormat = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+")
+
         @JvmStatic
         @Throws(JSONException::class)
         fun parse(value: JSONObject): AppEntry? {
             val repo = value.getString("repo")
             val pkg = value.getString("packageName")
             if (
-                !repo.matches("[A-Za-z0-9_.-]{1,100}".toRegex()) ||
-                    !pkg.matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+".toRegex())
+                !repo.matches(repositoryFormat) ||
+                    !pkg.matches(packageFormat)
             )
                 throw JSONException("Invalid app identity")
             val certs = HashSet<String?>()
             val pins = value.getJSONArray("certificates")
             for (i in 0 until pins.length()) {
                 val pin = pins.getString(i).lowercase()
-                if (!pin.matches("[a-f0-9]{64}".toRegex()))
+                if (!pin.matches(ReleasePolicy.sha256))
                     throw JSONException("Invalid certificate")
                 certs.add(pin)
             }

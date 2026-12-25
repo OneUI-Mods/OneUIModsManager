@@ -2,7 +2,7 @@
   {
     "id": "project",
     "title": "OneUI Mods Manager",
-    "version": "0.2.4",
+    "version": "0.2.28",
     "license": "MIT",
     "asset": "legal/PROJECT-MIT.txt"
   },
@@ -441,10 +441,11 @@
   {
     "id": "org.jetbrains.kotlin:kotlin-stdlib",
     "title": "kotlin-stdlib",
-    "version": "2.4.21",
+    "version": "2.5.0",
     "license": "Apache 2.0, BSD 3-Clause, Boost 1.0",
-    "asset": "legal/KOTLIN-2.4.21.txt",
-    "notice": "org.jetbrains.kotlin:kotlin-stdlib:2.4.21\nhttps://kotlinlang.org/\nCopyright belongs to the respective authors and contributors."
+    "asset": "legal/KOTLIN-2.5.0.txt",
+    "commonAsset": "legal/APACHE-2.0.txt",
+    "notice": "org.jetbrains.kotlin:kotlin-stdlib:2.5.0\nhttps://kotlinlang.org/\nCopyright belongs to the respective authors and contributors."
   },
   {
     "id": "org.jetbrains.kotlinx:kotlinx-coroutines-android",

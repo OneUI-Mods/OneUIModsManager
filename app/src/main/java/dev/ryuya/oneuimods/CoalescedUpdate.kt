@@ -2,7 +2,7 @@ package dev.ryuya.oneuimods
 
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** A burst of state changes shares one UI task; a change during rendering queues another. */
+/** 連続した通知を一回の描画にまとめる。描画中の変更は次の描画に回す。 */
 internal class CoalescedUpdate(
     private val post: (Runnable) -> Unit,
     private val render: () -> Unit,
