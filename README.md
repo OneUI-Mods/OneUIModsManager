@@ -1,24 +1,32 @@
 # OneUI Mods Manager
 
-[日本語](README.md) · [English](README.en.md)
+日本語 · [English](README.en.md) · [한국어](docs/README.ko.md) · [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [Русский](docs/README.ru.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Bahasa Indonesia](docs/README.id.md) · [Türkçe](docs/README.tr.md) · [Español](docs/README.es.md)
 
-OneUI-Modsのアプリを一覧で確認し、各アプリのGitHub Releasesからインストール・更新できるAndroidアプリです。
+OneUI-Modsのアプリを一覧で確認し、各アプリのGitHub Releasesからインストール・更新できるAndroidアプリです。公開カタログには **`Galaxy Codec Tools`** を含む全30アプリを登録しています。
 
 ## できること
 
-- アプリ名・説明・パッケージ名で検索し、インストール済み／未インストールで絞り込み
+- 公開カタログに登録された全30アプリ（`Galaxy Codec Tools` ほか）をアプリ名・説明・パッケージ名で検索し、インストール済み／未インストールで絞り込み
 - アプリの更新を並列で確認（通常は最大4件、GitHubトークン設定時は最大6件）
 - 変更内容を確認して、個別更新またはまとめ更新を選択
-- インストール前にAPKのパッケージ名・署名証明書・SHA-256・バージョンを照合
-- 日本語／英語のUIとライト／ダークモードに対応
+- `release-metadata.json` の自動検証に対応し、インストール前にAPKのパッケージ名・署名証明書・SHA-256・`versionCode` を照合
+- 10言語のUI（アプリ内言語ピッカー・Androidのアプリ別言語設定に対応）とライト／ダークモード・Material Youに対応
 
 ## 対応環境
 
-ManagerはAndroid 15以降で使えます。root・Vectorは不要です。各アプリの対応OSと導入条件は、それぞれのREADMEを確認してください。ダウンロードしたAPKが端末より新しいAndroidを必要とする場合は、OS非対応と表示します。
+ManagerはAndroid 15（API 35）以降で使えます（`targetSdk 37`）。root・Vectorは不要です。各アプリの対応OSと導入条件は、それぞれのREADMEを確認してください。ダウンロードしたAPKが端末より新しいAndroidを必要とする場合は、OS非対応と表示します。
+
+## 対応言語
+
+アプリUIは以下の **10言語** に対応しています。
+
+- English (`en`) / 日本語 (`ja`) / 한국어 (`ko`) / 简体中文 (`zh-CN`) / 繁體中文 (`zh-TW`) / Русский (`ru`) / Português (Brasil) (`pt-BR`) / Bahasa Indonesia (`id`) / Türkçe (`tr`) / Español (`es`)
+
+初期設定では端末の言語に従います。画面右上のメニュー **「言語」** のアプリ内ピッカー、または Android 13 以降の **システム設定 → アプリ → OneUI Mods Manager → 言語** から、アプリ単位で表示言語を切り替えられます。
 
 ## 導入と更新
 
-[GitHub Releases](https://github.com/OneUI-Mods/OneUIModsManager/releases)から署名済みの`*-release.apk`をインストールしてください。Managerの`v0.2.26`は安定版です。OneUI-Modsの多くのアプリも安定版を中心に配布しています。
+[GitHub Releases](https://github.com/OneUI-Mods/OneUIModsManager/releases/latest)から最新の署名済み `*-release.apk`（V2/V3署名）をインストールしてください。OneUI Mods ManagerおよびOneUI-Modsの多くのアプリは安定版を中心に配布しています。
 
 [OneUI Mods専用F-Droidリポジトリ](https://oneui-mods.github.io/fdroid/)は、GitHub版と同じ署名のAPKを配布するミラーです。同期に時間がかかる場合があるため、最新版をいち早く入手するにはOneUI Mods Managerまたは各アプリのGitHub Releasesをご利用ください。
 
@@ -48,9 +56,9 @@ ManagerはAndroid 15以降で使えます。root・Vectorは不要です。各�
 
 ## アプリ一覧と更新確認
 
-公開カタログ[`catalog/apps.json`](catalog/apps.json)には、アプリ名、パッケージ名、リポジトリ、署名証明書のSHA-256などを登録しています。アプリの追加やパッケージ名の変更は、Managerを更新せずに反映されます。
+公開カタログ[`catalog/apps.json`](catalog/apps.json)には、`Galaxy Codec Tools` を含む全30アプリのアプリ名、パッケージ名、リポジトリ、署名証明書のSHA-256などを登録しています。アプリの追加やパッケージ名の変更は、Managerを更新せずに反映されます。
 
-「更新を確認」を押すと、カタログを更新し、各アプリのGitHub Releasesとインストール済みのバージョンを比較します。バージョン、変更内容、公開日、実験版の区分、APKは各リリースから取得します。ETagを使った確認で変更がない場合（HTTP 304）は、保存済みのリリース情報を再利用します。
+「更新を確認」を押すと、カタログを更新し、各アプリのGitHub Releasesとインストール済みのバージョンを比較します。バージョン、変更内容、公開日、実験版の区分、APK、`release-metadata.json` は各リリースから取得します。リリースに `release-metadata.json` が添付されている場合は、`versionCode`・署名証明書・SHA-256を自動検証して更新を正確に判定します。ETagを使った確認で変更がない場合（HTTP 304）は、保存済みのリリース情報を再利用します。
 
 起動時の自動確認は、前回の確認が正常に完了してから6時間以上経過したときに行います。「設定 → 起動時に更新を確認」でオフにできます。バックグラウンドでの定期確認は行いません。オフライン時は前回取得した情報を使い、初回の取得前は同梱のカタログを表示します。
 
@@ -66,12 +74,12 @@ GitHubから公開カタログ・リリース情報・APKを取得します。Gi
 - 検証可能なAPKを1つに特定できないリリースは対象外です。
 - SHA-256を確認できないAPKや、署名証明書が一致しないAPKはインストールできません。
 - 中断したダウンロードは最初からやり直します。
-- APKにビルド情報が付属する場合は、表示バージョンが同じでも更新を判定できます。情報がない旧リリースはタグで比較し、特殊な表記では判定を保留する場合があります。
+- `release-metadata.json` が添付されたリリースでは、表示バージョン（`versionName`）が同じでも `versionCode` で更新を判定できます。メタデータがない旧リリースはタグで比較し、特殊な表記では判定を保留する場合があります。ダウンロード後は常に端末内でパッケージ名・署名証明書・SHA-256・実際の `versionCode` を再検証します。
 - 端末やインストーラーの仕様により、追加の確認操作が必要な場合があります。
 
 ## 開発・ライセンス
 
-リリースビルドでは、R8でコードとリソースを縮小し、不要なメタデータを除外して配布APKを軽量化しています。
+リリースビルドでは、R8でコードとリソースを縮小し、`localeFilters` で対応10ロケールのみを収録、V1署名を無効化（V2/V3署名のみ）して不要なメタデータを除外することで配布APKを軽量化しています。
 
 [開発者向けドキュメント](docs/development.md) · [カタログへの登録](docs/development.md#カタログ) · [ビルド環境](docs/build-environment.md) · [リリース手順](docs/releasing.md)
 
