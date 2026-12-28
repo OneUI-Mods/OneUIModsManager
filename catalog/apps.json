@@ -366,6 +366,16 @@
       "certificates": [
         "e74d6375b5f1e8ae8d4b61f0da6f85b7ddd5a3481997a77c2a4bf5401d733703"
       ]
+    },
+    {
+      "repo": "GalaxyCodecTools",
+      "packageName": "net.ryuya_dev.galaxycodectools",
+      "title": "Galaxy Codec Tools",
+      "description": "Snapdragon搭載Galaxy向けのBluetoothオーディオコーデック拡張・最適化ツール",
+      "category": "device",
+      "certificates": [
+        "41984c297db40edd4a71081a8274fdf8eb8af5d483b647a09659166ec9d0bd06"
+      ]
     }
   ]
 }
