@@ -1,7 +1,6 @@
 package dev.ryuya.oneuimods
 
 import android.app.LocaleManager
-import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager.NameNotFoundException
 import android.graphics.drawable.Drawable
@@ -564,19 +563,19 @@ class MainActivity : InstallerActivity() {
     }
 
     private fun language() {
+        val (labels, tags) = listOf(
+            getString(R.string.system_language) to "",
+            "日本語" to "ja",
+            "English" to "en",
+            "简体中文" to "zh-CN",
+            "한국어" to "ko",
+        ).unzip()
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.language)
-            .setItems(
-                arrayOf<String>("System / システム", "日本語", "English"),
-                android.content.DialogInterface.OnClickListener { d: DialogInterface?, which: Int ->
-                    getSystemService<LocaleManager?>(LocaleManager::class.java)
-                        ?.setApplicationLocales(
-                            LocaleList.forLanguageTags(
-                                if (which == 1) "ja" else if (which == 2) "en" else "",
-                            ),
-                        )
-                },
-            )
+            .setItems(labels.toTypedArray()) { _, which ->
+                getSystemService(LocaleManager::class.java)
+                    ?.setApplicationLocales(LocaleList.forLanguageTags(tags[which]))
+            }
             .show()
     }
 

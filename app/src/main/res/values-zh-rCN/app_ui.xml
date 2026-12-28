@@ -1,0 +1,11 @@
+<resources>
+    <string name="material_you_summary">让应用配色与壁纸相匹配（关闭后使用默认蓝色主题）</string>
+    <string name="material_you_unavailable">此设备不支持该功能，将使用默认蓝色主题</string>
+    <string name="catalog_summary">本应用和所用开源库的许可证（共 %1$d 项）</string>
+    <string name="catalog_app">本应用</string>
+    <string name="catalog_libraries">开源库</string>
+    <string name="catalog_search">按名称、许可证或 ID 搜索</string>
+    <string name="catalog_empty">未找到匹配的许可证</string>
+    <string name="catalog_copied">已复制</string>
+    <string name="material_you_appearance">外观</string>
+</resources>
