@@ -563,19 +563,29 @@ class MainActivity : InstallerActivity() {
     }
 
     private fun language() {
+        val localeManager = getSystemService(LocaleManager::class.java) ?: return
         val (labels, tags) = listOf(
             getString(R.string.system_language) to "",
-            "日本語" to "ja",
             "English" to "en",
-            "简体中文" to "zh-CN",
+            "日本語" to "ja",
             "한국어" to "ko",
+            "简体中文" to "zh-CN",
+            "繁體中文" to "zh-TW",
+            "Русский" to "ru",
+            "Português (Brasil)" to "pt-BR",
+            "Bahasa Indonesia" to "id",
+            "Türkçe" to "tr",
+            "Español" to "es",
         ).unzip()
+        val currentTags = localeManager.applicationLocales.toLanguageTags()
+        val checkedIndex = AppLanguageSelection.selectedIndex(tags, currentTags)
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.language)
-            .setItems(labels.toTypedArray()) { _, which ->
-                getSystemService(LocaleManager::class.java)
-                    ?.setApplicationLocales(LocaleList.forLanguageTags(tags[which]))
+            .setSingleChoiceItems(labels.toTypedArray(), checkedIndex) { dialog, which ->
+                localeManager.setApplicationLocales(LocaleList.forLanguageTags(tags[which]))
+                dialog.dismiss()
             }
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
