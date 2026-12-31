@@ -84,3 +84,9 @@ Build rilis menggunakan penyusutan kode & sumber daya R8, `localeFilters` untuk 
 [Panduan pengembang (Jepang)](development.md) · [Menambahkan aplikasi ke katalog (Jepang)](development.md#カタログ) · [Lingkungan build](build-environment.md) · [Panduan rilis (Jepang)](releasing.md)
 
 Dirilis di bawah [MIT License](../LICENSE).
+
+## Dukung pengembangan
+
+Jika proyek ini bermanfaat bagi Anda, Anda bisa mendukung pengembangannya melalui [GitHub Sponsors](https://github.com/sponsors/ryuya0124).
+
+[![Dukung pengembangan](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

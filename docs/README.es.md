@@ -84,3 +84,9 @@ Las compilaciones de lanzamiento utilizan R8 para reducir código y recursos, `l
 [Guía de desarrollo (japonés)](development.md) · [Añadir apps al catálogo (japonés)](development.md#カタログ) · [Entorno de compilación](build-environment.md) · [Guía de publicación (japonés)](releasing.md)
 
 Disponible bajo la [MIT License](../LICENSE).
+
+## Apoya el desarrollo
+
+Si este proyecto te resulta útil, puedes apoyar mi trabajo a través de [GitHub Sponsors](https://github.com/sponsors/ryuya0124).
+
+[![Apoya el desarrollo](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

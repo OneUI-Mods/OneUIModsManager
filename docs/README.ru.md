@@ -84,3 +84,9 @@ Manager работает на Android 15 (API 35) и выше (`targetSdk 37`); 
 [Руководство разработчика (яп.)](development.md) · [Добавление в каталог (яп.)](development.md#カタログ) · [Среда сборки](build-environment.md) · [Руководство по релизам (яп.)](releasing.md)
 
 Приложение распространяется под лицензией [MIT License](../LICENSE).
+
+## Поддержать разработку
+
+Если этот проект вам полезен, вы можете поддержать мою работу через [GitHub Sponsors](https://github.com/sponsors/ryuya0124).
+
+[![Поддержать разработку](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

@@ -84,3 +84,9 @@ GitHub에서 공개 카탈로그·릴리스 정보·APK를 내려받습니다. G
 [개발자 가이드 (일본어)](development.md) · [카탈로그 등록 (일본어)](development.md#カタログ) · [빌드 환경](build-environment.md) · [릴리스 가이드 (일본어)](releasing.md)
 
 본 앱은 [MIT License](../LICENSE)로 배포됩니다.
+
+## 개발 후원하기
+
+이 프로젝트가 도움이 되었다면 [GitHub Sponsors](https://github.com/sponsors/ryuya0124)를 통해 개발을 후원해 주세요.
+
+[![개발 후원하기](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

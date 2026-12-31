@@ -84,3 +84,9 @@ GitHubから公開カタログ・リリース情報・APKを取得します。Gi
 [開発者向けドキュメント](docs/development.md) · [カタログへの登録](docs/development.md#カタログ) · [ビルド環境](docs/build-environment.md) · [リリース手順](docs/releasing.md)
 
 本体は[MIT License](LICENSE)で公開しています。
+
+## 開発を応援する
+
+このプロジェクトが役に立ったら、[GitHub Sponsors](https://github.com/sponsors/ryuya0124) で開発を応援していただけるとうれしいです。
+
+[![開発を応援する](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

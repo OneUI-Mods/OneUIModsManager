@@ -84,3 +84,9 @@ Yayın derlemeleri R8 kod/kaynak küçültme, 10 desteklenen dil için `localeFi
 [Geliştirici kılavuzu (Japonca)](development.md) · [Kataloğa uygulama ekleme (Japonca)](development.md#カタログ) · [Derleme ortamı](build-environment.md) · [Yayın kılavuzu (Japonca)](releasing.md)
 
 Uygulama [MIT License](../LICENSE) altında sunulmaktadır.
+
+## Geliştirmeye destek olun
+
+Bu projeyi yararlı bulduysanız çalışmalarıma [GitHub Sponsors](https://github.com/sponsors/ryuya0124) üzerinden destek olabilirsiniz.
+
+[![Geliştirmeye destek olun](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

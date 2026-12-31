@@ -84,3 +84,9 @@ Manager 支持 Android 15（API 35）及以上系统（`targetSdk 37`），本�
 [开发者文档（日语）](development.md) · [添加到目录（日语）](development.md#カタログ) · [构建环境](build-environment.md) · [发布指南（日语）](releasing.md)
 
 本应用基于 [MIT License](../LICENSE) 开源。
+
+## 支持开发
+
+如果这个项目对你有帮助，欢迎通过 [GitHub Sponsors](https://github.com/sponsors/ryuya0124) 支持我的开发工作。
+
+[![支持开发](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)

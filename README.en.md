@@ -84,3 +84,9 @@ To keep the APK small, release builds shrink code and resources with R8, filter 
 [Developer guide (Japanese)](docs/development.md) · [Adding apps to the catalog (Japanese)](docs/development.md#カタログ) · [Build environment](docs/build-environment.md) · [Release guide (Japanese)](docs/releasing.md)
 
 Manager is available under the [MIT License](LICENSE).
+
+## Support development
+
+If this project helps you, consider supporting my work on [GitHub Sponsors](https://github.com/sponsors/ryuya0124).
+
+[![Support development](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)
