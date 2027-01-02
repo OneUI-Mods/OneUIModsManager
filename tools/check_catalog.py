@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the single public app catalog without loading secrets."""
+"""秘密情報を読み込まずに公開アプリカタログを検証する。"""
 import json
 from pathlib import Path
 import re
@@ -23,6 +23,14 @@ def main():
         packages.add(package)
         if not app['certificates'] or any(not re.fullmatch(r'[a-f0-9]{64}', cert) for cert in app['certificates']):
             raise ValueError('Invalid certificate fingerprint')
+        if 'descriptions' in app:
+            descriptions = app['descriptions']
+            if not isinstance(descriptions, dict) or not descriptions or any(
+                not isinstance(tag, str) or not tag.strip()
+                or not isinstance(text, str) or not text.strip() or len(text) > 400
+                for tag, text in descriptions.items()
+            ):
+                raise ValueError(f'Invalid descriptions for {repo}')
         if 'knownVersions' in app:
             raise ValueError('Release versions belong to GitHub releases, not the app catalog')
     print(f'Catalog verified: {len(repos)} applications')

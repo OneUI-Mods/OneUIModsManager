@@ -13,6 +13,7 @@ object ReleaseMetadata {
     private val buildNumber = Regex("[1-9][0-9]{0,18}")
 
     @JvmStatic
+    @JvmOverloads
     fun apply(
         app: AppEntry,
         release: Release,
@@ -21,6 +22,8 @@ object ReleaseMetadata {
         code: Long,
         version: String,
         sha: String,
+        summary: String? = release.summary,
+        summaries: Map<String, String> = release.summaries,
     ): Release {
         val asset = requireNotNull(release.apk)
         require(
@@ -32,7 +35,13 @@ object ReleaseMetadata {
         require(!apiDigest.startsWith("sha256:") || apiDigest.substring(7).equals(sha, ignoreCase = true)) {
             "APK digest mismatch"
         }
-        return release.copy(apk = asset.copy(digest = "sha256:$sha"), versionCode = code, versionName = version)
+        return release.copy(
+            apk = asset.copy(digest = "sha256:$sha"),
+            versionCode = code,
+            versionName = version,
+            summary = summary,
+            summaries = summaries,
+        )
     }
 
     internal data class Feed(
@@ -100,7 +109,7 @@ object ReleaseMetadata {
 
     @JvmStatic
     @Throws(Exception::class)
-    private fun parse(app: AppEntry, release: Release, raw: String): Release {
+    internal fun parse(app: AppEntry, release: Release, raw: String): Release {
         val bytes = raw.toByteArray(StandardCharsets.UTF_8)
         require(bytes.size <= 16384) { "Metadata too large" }
         val digest = release.metadata?.digest.orEmpty()
@@ -122,6 +131,8 @@ object ReleaseMetadata {
             code.toLong(),
             value.getString("versionName"),
             value.getString("sha256"),
+            LocalizedText.summary(value.opt("summary")),
+            LocalizedText.translations(value.optJSONObject("summaries")),
         )
     }
 

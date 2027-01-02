@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Attach APK-derived metadata to an existing release; never modifies APKs or Git tags."""
+"""APK や Git タグを変更せず、既存リリースにメタデータを添付する。"""
 import argparse
 import json
 from pathlib import Path
@@ -9,6 +9,8 @@ import time
 from urllib.parse import quote
 
 from release_metadata import ROOT, write_metadata
+
+CORE_FIELDS = ("schema", "packageName", "versionCode", "versionName", "apk", "sha256")
 
 
 def gh(*args):
@@ -52,7 +54,11 @@ def publish(repo, tag, tools, dry_run=False):
             gh("release", "download", tag, "--repo", repo, "--pattern", output.name,
                "--dir", str(previous))
             value = json.loads((previous / output.name).read_text(encoding="utf-8"))
-            if not all(value.get(key) == item for key, item in metadata.items()):
+            # 旧版や説明だけが異なる公開済みファイルは、SHA256SUMS を維持するため上書きしない。
+            if not isinstance(value, dict) or any(
+                type(value.get(key)) is not type(metadata[key]) or value[key] != metadata[key]
+                for key in CORE_FIELDS
+            ):
                 raise ValueError("Existing metadata differs; it was not overwritten")
             print(f"{repo} {tag}: existing metadata verified")
             return

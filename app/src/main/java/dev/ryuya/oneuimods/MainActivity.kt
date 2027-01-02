@@ -7,6 +7,7 @@ import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.LocaleList
 import android.text.Editable
+import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.MenuItem
@@ -60,7 +61,7 @@ class MainActivity : InstallerActivity() {
     private var built: Boolean = false
     private data class RowState(
         val app: AppEntry, val installed: InstalledApp?, val previous: InstalledApp?,
-        val status: String, val update: Boolean, val ready: Boolean,
+        val description: String, val status: String, val update: Boolean, val ready: Boolean,
     )
     private var appRows: List<RowState>? = null
     private var updateRows: List<RowState>? = null
@@ -400,9 +401,11 @@ class MainActivity : InstallerActivity() {
             else R.string.batch_note,
         )
         val manager = state!!
+        val localized = LocalizedText(resources.configuration.locales[0])
         val rows = manager.apps.orEmpty().filterNotNull().map { app ->
             val prepared = ReadyStore.read(this, app)
             RowState(app, InstalledApp.read(this, app), PackageMigration.previous(this, app),
+                localized.description(app, manager.release(app)),
                 AppStatus.label(this, manager, app, prepared), manager.update(app), prepared != null)
         }
         val installed = rows.count { it.installed != null }
@@ -471,7 +474,7 @@ class MainActivity : InstallerActivity() {
             val app = item.app
             val installed = item.installed != null || item.previous != null
             if ((filter == 0 || filter == 1 && installed || filter == 2 && !installed) &&
-                (app.title + " " + app.description + " " + app.packageName).lowercase().contains(needle)
+                (app.title + " " + item.description + " " + app.packageName).lowercase().contains(needle)
             ) row(list, item)
         }
         val none = list.childCount == 0
@@ -529,6 +532,16 @@ class MainActivity : InstallerActivity() {
             style(Ui.text(this, app.title, true), MR.style.TextAppearance_Material3_TitleMedium, false),
             LayoutParams(-1, -2),
         )
+        if (item.description.isNotBlank()) {
+            val description = style(
+                Ui.text(this, item.description, false),
+                MR.style.TextAppearance_Material3_BodySmall,
+                true,
+            )
+            description.maxLines = 2
+            description.ellipsize = TextUtils.TruncateAt.END
+            text.addView(description, spaced(2))
+        }
         val installed = item.installed
         val previous = item.previous
         val subtitle = when {
@@ -559,7 +572,8 @@ class MainActivity : InstallerActivity() {
             },
         )
         row.setFocusable(true)
-        row.setContentDescription(app.title + ", " + subtitle + ", " + status)
+        row.contentDescription = listOfNotNull(app.title, item.description, subtitle, status)
+            .filter { it.isNotBlank() }.distinct().joinToString(", ")
     }
 
     private fun language() {

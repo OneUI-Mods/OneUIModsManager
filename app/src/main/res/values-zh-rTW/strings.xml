@@ -47,6 +47,7 @@
     <string name="verified">已驗證套件、憑證和 SHA-256 雜湊值</string>
     <string name="open_app">開啟應用程式</string>
     <string name="app_info">應用程式資訊</string>
+    <string name="open_repository">開啟原始碼儲存庫</string>
     <string name="release_page">在 GitHub 上查看發行版本</string>
     <string name="source">原始碼儲存庫</string>
     <string name="whats_new">版本說明</string>

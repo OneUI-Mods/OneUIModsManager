@@ -47,6 +47,7 @@
     <string name="verified">Pacote, certificado e hash SHA-256 verificados</string>
     <string name="open_app">Abrir app</string>
     <string name="app_info">Informações do app</string>
+    <string name="open_repository">Abrir repositório</string>
     <string name="release_page">Ver versão no GitHub</string>
     <string name="source">Repositório</string>
     <string name="whats_new">Notas da versão</string>

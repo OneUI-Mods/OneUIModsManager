@@ -47,6 +47,7 @@
     <string name="verified">패키지 이름, 인증서, SHA-256 검증 완료</string>
     <string name="open_app">앱 열기</string>
     <string name="app_info">앱 정보</string>
+    <string name="open_repository">저장소 열기</string>
     <string name="release_page">GitHub에서 릴리스 보기</string>
     <string name="source">저장소</string>
     <string name="whats_new">릴리스 노트</string>

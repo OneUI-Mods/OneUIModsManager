@@ -47,6 +47,7 @@
     <string name="verified">已验证包名、证书和 SHA-256</string>
     <string name="open_app">打开应用</string>
     <string name="app_info">应用信息</string>
+    <string name="open_repository">打开代码仓库</string>
     <string name="release_page">在 GitHub 上查看发布详情</string>
     <string name="source">代码仓库</string>
     <string name="whats_new">更新说明</string>

@@ -47,6 +47,7 @@
     <string name="verified">Paket, sertifika ve SHA-256 değeri doğrulandı</string>
     <string name="open_app">Uygulamayı aç</string>
     <string name="app_info">Uygulama bilgileri</string>
+    <string name="open_repository">Kod deposunu aç</string>
     <string name="release_page">Sürümü GitHub\'da aç</string>
     <string name="source">Kod deposu</string>
     <string name="whats_new">Sürüm notları</string>

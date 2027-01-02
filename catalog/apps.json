@@ -5,7 +5,19 @@
       "repo": "OneUIModsManager",
       "packageName": "dev.ryuya.oneuimods",
       "title": "OneUI Mods Manager",
-      "description": "OneUI Modsのアプリをまとめて管理",
+      "description": "OneUI Mods のアプリをまとめてインストール・更新できます。",
+      "descriptions": {
+        "en": "Install OneUI Mods apps and check for updates in one place.",
+        "ja": "OneUI Mods のアプリをまとめてインストール・更新できます。",
+        "ko": "OneUI Mods 앱을 한곳에서 설치하고 업데이트할 수 있습니다.",
+        "zh-CN": "集中安装和更新 OneUI Mods 应用。",
+        "zh-TW": "集中安裝及更新 OneUI Mods 應用程式。",
+        "ru": "Устанавливайте и обновляйте приложения OneUI Mods в одном месте.",
+        "pt-BR": "Instale e atualize os apps do OneUI Mods em um só lugar.",
+        "id": "Instal dan perbarui aplikasi OneUI Mods di satu tempat.",
+        "tr": "OneUI Mods uygulamalarını tek yerden yükleyin ve güncelleyin.",
+        "es": "Instala y actualiza las aplicaciones de OneUI Mods desde un solo lugar."
+      },
       "category": "device",
       "certificates": [
         "f37313a1ddbe006257653b4772e9a2f43f0ddd5c0bcbf6dfe0f71c2fbd9aad73"
@@ -15,7 +27,19 @@
       "repo": "OneUIHomeTweaks",
       "packageName": "net.ryuya_dev.oneuihometweaks",
       "title": "One UI Home Tweaks",
-      "description": "ホーム・クイックパネルの調整",
+      "description": "ホーム画面の文字色やクイックパネルのサイズを変更できます。",
+      "descriptions": {
+        "en": "Change home screen label colors and resize the Quick panel.",
+        "ja": "ホーム画面の文字色やクイックパネルのサイズを変更できます。",
+        "ko": "홈 화면의 글자 색상과 빠른 설정창의 크기를 변경합니다.",
+        "zh-CN": "更改主屏幕文字颜色，调整快捷面板大小。",
+        "zh-TW": "變更主螢幕文字顏色，調整快捷面板大小。",
+        "ru": "Меняйте цвет подписей на главном экране и размер быстрой панели.",
+        "pt-BR": "Altere a cor dos rótulos na tela inicial e o tamanho do painel rápido.",
+        "id": "Ubah warna teks di layar depan dan ukuran panel cepat.",
+        "tr": "Ana ekrandaki yazı rengini ve hızlı panelin boyutunu değiştirin.",
+        "es": "Cambia el color del texto de inicio y el tamaño del panel rápido."
+      },
       "category": "appearance",
       "certificates": [
         "7938e1850451b95c45c8f138a768c9da7c5d9db7fb61a883ac8dc724077ddb03"
@@ -29,7 +53,19 @@
       "repo": "GalaxySettingsTools",
       "packageName": "net.ryuya_dev.galaxysettingstools",
       "title": "Galaxy Settings Tools",
-      "description": "設定アプリの高速化・アプリ別の音声再生・アニメーション倍率の調整",
+      "description": "「設定」でアプリ別の消音やアニメーション速度の調整ができます。",
+      "descriptions": {
+        "en": "Mute individual apps and fine-tune animation speed in Settings.",
+        "ja": "「設定」でアプリ別の消音やアニメーション速度の調整ができます。",
+        "ko": "설정에서 앱별로 소리를 끄고 애니메이션 속도를 세밀하게 조절합니다.",
+        "zh-CN": "在设置中将指定应用静音，并微调动画速度。",
+        "zh-TW": "在設定中將個別應用程式靜音，並微調動畫速度。",
+        "ru": "Отключайте звук отдельных приложений и меняйте скорость анимации.",
+        "pt-BR": "Silencie apps e ajuste a velocidade das animações nas configurações.",
+        "id": "Bisukan aplikasi tertentu dan atur kecepatan animasi di Pengaturan.",
+        "tr": "Ayarlarda uygulamaları tek tek sessize alın ve animasyon hızını ayarlayın.",
+        "es": "Silencia apps por separado y ajusta la velocidad de las animaciones."
+      },
       "category": "device",
       "certificates": [
         "1e9dd461e62d8b712789de2a8467d28d75dc6ee1feb1a5d01a6b0dfffa47ee26"
@@ -43,7 +79,19 @@
       "repo": "GalaxyGlassTools",
       "packageName": "net.ryuya_dev.galaxyglass",
       "title": "Galaxy Glass Tools",
-      "description": "ホーム・通知・クイックパネル・撮影UIのガラス表示",
+      "description": "ホーム画面や通知、クイックパネルにガラスのような透明感を加えます。",
+      "descriptions": {
+        "en": "Add glass effects to the home screen, notifications and Quick panel.",
+        "ja": "ホーム画面や通知、クイックパネルにガラスのような透明感を加えます。",
+        "ko": "홈 화면, 알림, 빠른 설정창에 유리 효과를 적용합니다.",
+        "zh-CN": "为主屏幕、通知和快捷面板添加玻璃效果。",
+        "zh-TW": "為主螢幕、通知和快捷面板加上玻璃效果。",
+        "ru": "Добавьте эффект стекла на главный экран, в уведомления и на быструю панель.",
+        "pt-BR": "Dê um efeito de vidro à tela inicial, às notificações e ao painel rápido.",
+        "id": "Tambahkan efek kaca ke layar depan, notifikasi, dan panel cepat.",
+        "tr": "Ana ekrana, bildirimlere ve hızlı panele cam efekti ekleyin.",
+        "es": "Añade un efecto de cristal al inicio, las notificaciones y el panel rápido."
+      },
       "category": "appearance",
       "certificates": [
         "e19cfbca86a4988919d8eb58a9655518a126f3d2d96f03cf96285438364bad7e"
@@ -57,7 +105,19 @@
       "repo": "GalaxyCameraTools",
       "packageName": "net.ryuya_dev.galaxycamera",
       "title": "Galaxy Camera Tools",
-      "description": "カメラ・Expert RAWの機能拡張",
+      "description": "純正カメラと Expert RAW でズーム時のレンズ切り替えを滑らかにします。",
+      "descriptions": {
+        "en": "Smooth out lens transitions in Samsung Camera and Expert RAW.",
+        "ja": "純正カメラと Expert RAW でズーム時のレンズ切り替えを滑らかにします。",
+        "ko": "삼성 카메라와 Expert RAW에서 줌을 조절할 때 렌즈가 부드럽게 전환됩니다.",
+        "zh-CN": "让三星相机和 Expert RAW 在变焦时更流畅地切换镜头。",
+        "zh-TW": "讓三星相機和 Expert RAW 在變焦時更順暢地切換鏡頭。",
+        "ru": "Сделайте смену объективов в Камере Samsung и Expert RAW плавнее.",
+        "pt-BR": "Suavize a troca de lentes na Câmera Samsung e no Expert RAW.",
+        "id": "Perhalus perpindahan lensa di Kamera Samsung dan Expert RAW.",
+        "tr": "Samsung Kamera ve Expert RAW’da lensler arasında daha akıcı geçiş yapın.",
+        "es": "Suaviza los cambios de lente en Cámara Samsung y Expert RAW."
+      },
       "category": "camera",
       "certificates": [
         "c46e5158643284a8eb345958b4bf72d09c30c2a5a3819c05b5f7b53c31d263ad"
@@ -71,7 +131,19 @@
       "repo": "sim-pilot",
       "packageName": "dev.simpilot",
       "title": "SIM Pilot",
-      "description": "デュアルSIMの回線切り替え",
+      "description": "通信品質に応じて、データ通信に使う SIM を自動で切り替えます。",
+      "descriptions": {
+        "en": "Switch data SIMs automatically based on connection quality.",
+        "ja": "通信品質に応じて、データ通信に使う SIM を自動で切り替えます。",
+        "ko": "통신 품질에 따라 데이터에 사용할 SIM을 자동으로 전환합니다.",
+        "zh-CN": "根据网络质量自动切换移动数据所用的 SIM 卡。",
+        "zh-TW": "依網路品質自動切換行動數據使用的 SIM 卡。",
+        "ru": "Автоматически выбирает SIM-карту для интернета по качеству связи.",
+        "pt-BR": "Alterna o chip de dados automaticamente conforme a qualidade da conexão.",
+        "id": "Otomatis beralih SIM untuk data seluler sesuai kualitas koneksi.",
+        "tr": "Bağlantı kalitesine göre veri SIM’ini otomatik olarak değiştirir.",
+        "es": "Cambia automáticamente la SIM de datos según la calidad de la conexión."
+      },
       "category": "device",
       "certificates": [
         "18014a67e709e973c8723ec4a6cd5ed079cb1fd29436f2c0fbd657f46e3c010b"
@@ -81,7 +153,19 @@
       "repo": "secure-folder-bridge",
       "packageName": "dev.ryuya.securefolderbridge",
       "title": "Secure Folder Bridge",
-      "description": "Secure Folderを通常のフォルダとして読み書き",
+      "description": "普段のファイル管理アプリからセキュリティフォルダを読み書きできます。",
+      "descriptions": {
+        "en": "Open and edit Secure Folder files in your usual file manager.",
+        "ja": "普段のファイル管理アプリからセキュリティフォルダを読み書きできます。",
+        "ko": "평소 쓰는 파일 관리자에서 보안 폴더의 파일을 열고 편집합니다.",
+        "zh-CN": "用常用的文件管理器读写安全文件夹中的文件。",
+        "zh-TW": "用慣用的檔案管理員讀寫安全資料夾中的檔案。",
+        "ru": "Работайте с файлами из Защищённой папки в привычном файловом менеджере.",
+        "pt-BR": "Acesse e edite arquivos da Pasta Segura no seu gerenciador de arquivos.",
+        "id": "Buka dan edit file Folder Aman lewat pengelola file yang biasa Anda gunakan.",
+        "tr": "Güvenli Klasör’deki dosyaları kendi dosya yöneticinizde açıp düzenleyin.",
+        "es": "Abre y edita archivos de Carpeta Segura con tu gestor de archivos habitual."
+      },
       "category": "device",
       "certificates": [
         "ff3177d13d36bdcee6abf4d8cab0804fd886a8a15a7fe56ad9712b6c286822cc"
@@ -91,7 +175,19 @@
       "repo": "galaxy-update-guard",
       "packageName": "dev.ryuya.galaxyupdateguard",
       "title": "Galaxy Update Guard",
-      "description": "GalaxyのOSアップデートを管理",
+      "description": "アプリの更新は続けたまま、Galaxy の OS 更新を一時停止・再開できます。",
+      "descriptions": {
+        "en": "Pause and resume Galaxy OS updates without affecting app updates.",
+        "ja": "アプリの更新は続けたまま、Galaxy の OS 更新を一時停止・再開できます。",
+        "ko": "앱 업데이트는 그대로 두고 Galaxy OS 업데이트만 일시 중지하거나 재개합니다.",
+        "zh-CN": "暂停或恢复 Galaxy 系统更新，不影响应用更新。",
+        "zh-TW": "暫停或恢復 Galaxy 系統更新，不影響應用程式更新。",
+        "ru": "Приостанавливайте и возобновляйте обновления ОС Galaxy.",
+        "pt-BR": "Pause e retome as atualizações do sistema Galaxy sem afetar as dos apps.",
+        "id": "Jeda dan lanjutkan pembaruan sistem Galaxy tanpa memengaruhi aplikasi.",
+        "tr": "Galaxy sistem güncellemelerini duraklatın ve yeniden başlatın.",
+        "es": "Pausa y reanuda las actualizaciones del sistema Galaxy."
+      },
       "category": "device",
       "certificates": [
         "88f94ec7b259ffd2ee1b9eb72e291400fe740c14c7f2609220907e8f50b34262"
@@ -101,7 +197,19 @@
       "repo": "galaxy-adaptive-statusbar",
       "packageName": "net.ryuya_dev.galaxybar",
       "title": "Galaxy Adaptive Bar",
-      "description": "背景に合わせたステータスバーの配色",
+      "description": "背景に合わせてステータスバーの時計とアイコンを白か黒に切り替えます。",
+      "descriptions": {
+        "en": "Adjust the status bar clock and icon colors to match the background.",
+        "ja": "背景に合わせてステータスバーの時計とアイコンを白か黒に切り替えます。",
+        "ko": "배경에 따라 상태표시줄의 시계와 아이콘을 흰색 또는 검은색으로 바꿉니다.",
+        "zh-CN": "根据背景自动将状态栏时钟和图标切换为黑色或白色。",
+        "zh-TW": "依背景自動將狀態列的時鐘和圖示切換為黑色或白色。",
+        "ru": "Меняет цвет часов и значков в строке состояния в зависимости от фона.",
+        "pt-BR": "Adapta a cor do relógio e dos ícones da barra de status ao fundo.",
+        "id": "Warna jam dan ikon bilah status menyesuaikan dengan latar belakang.",
+        "tr": "Durum çubuğundaki saat ve simgeleri arka plana göre siyah veya beyaz yapar.",
+        "es": "Adapta el color del reloj y los iconos de la barra de estado al fondo."
+      },
       "category": "appearance",
       "certificates": [
         "aaecd6957a8e72d09462e04204b04b23c4f3bd3d9534fc62c4eb2ba29596265d"
@@ -115,7 +223,19 @@
       "repo": "galaxy-service-panel",
       "packageName": "net.ryuya_dev.galaxyservicepanel",
       "title": "Galaxy Service Panel",
-      "description": "Service Modeの表示を整理",
+      "description": "Samsung の Service Mode で SIM・4G・5G の診断値を分けて表示します。",
+      "descriptions": {
+        "en": "Group Samsung Service Mode readings by SIM, 4G and 5G.",
+        "ja": "Samsung の Service Mode で SIM・4G・5G の診断値を分けて表示します。",
+        "ko": "삼성 서비스 모드의 진단 수치를 SIM, 4G, 5G로 나눠 표시합니다.",
+        "zh-CN": "将三星服务模式的诊断数据按 SIM 卡、4G 和 5G 分类显示。",
+        "zh-TW": "將三星服務模式的診斷資料依 SIM 卡、4G 和 5G 分類顯示。",
+        "ru": "Группирует данные сервисного режима Samsung по разделам SIM, 4G и 5G.",
+        "pt-BR": "Organiza os dados do modo de serviço da Samsung por chip, 4G e 5G.",
+        "id": "Kelompokkan data diagnostik Mode Layanan Samsung menurut SIM, 4G, dan 5G.",
+        "tr": "Samsung Servis Modu’ndaki tanılama verilerini SIM, 4G ve 5G’ye göre gruplar.",
+        "es": "Agrupa los datos del modo de servicio de Samsung por SIM, 4G y 5G."
+      },
       "category": "device",
       "certificates": [
         "4cda6775c402ba4cbc2591ffb3490b825d53a0aa7fafd98d67e85b337e8df0b0"
@@ -129,7 +249,19 @@
       "repo": "galaxy-reload",
       "packageName": "net.ryuya_dev.galaxyreload",
       "title": "Galaxy Reload",
-      "description": "SystemUIの再読み込み",
+      "description": "画面のロックを解除したまま SystemUI だけを再読み込みします。",
+      "descriptions": {
+        "en": "Reload SystemUI without rebooting your Galaxy or locking the screen.",
+        "ja": "画面のロックを解除したまま SystemUI だけを再読み込みします。",
+        "ko": "기기를 재부팅하거나 화면을 잠그지 않고 SystemUI만 다시 불러옵니다.",
+        "zh-CN": "无需重启手机或锁屏，即可重新加载 SystemUI。",
+        "zh-TW": "不必重新啟動手機或鎖定螢幕，即可重新載入 SystemUI。",
+        "ru": "Перезапускайте SystemUI без перезагрузки Galaxy и блокировки экрана.",
+        "pt-BR": "Recarregue a SystemUI sem reiniciar o Galaxy nem bloquear a tela.",
+        "id": "Muat ulang SystemUI tanpa memulai ulang Galaxy atau mengunci layar.",
+        "tr": "Ekranı kilitlemeden yalnızca SystemUI’ı yeniden başlatın.",
+        "es": "Recarga SystemUI sin reiniciar el Galaxy ni bloquear la pantalla."
+      },
       "category": "device",
       "certificates": [
         "52a22de1aed8b3c3d34c02f8fe0f0206eaee25081def64d8182ca5930cbf85fb"
@@ -143,7 +275,19 @@
       "repo": "GalaxyCaptureTools",
       "packageName": "net.ryuya_dev.galaxycapture",
       "title": "Galaxy Capture Tools",
-      "description": "画面録画・スクリーンショットの機能拡張",
+      "description": "画面録画の対象アプリや音声、スクリーンショットの操作バーを設定できます。",
+      "descriptions": {
+        "en": "Choose which app and audio to record, and customize screenshot controls.",
+        "ja": "画面録画の対象アプリや音声、スクリーンショットの操作バーを設定できます。",
+        "ko": "녹화할 앱과 오디오를 선택하고 스크린샷 툴바를 설정합니다.",
+        "zh-CN": "选择录屏时要录制的应用和声音，并自定义截屏工具栏。",
+        "zh-TW": "選擇螢幕錄影的應用程式與音訊來源，並自訂截圖工具列。",
+        "ru": "Выбирайте приложение и звук для записи, настраивайте панель скриншотов.",
+        "pt-BR": "Escolha o app e o áudio a gravar e personalize a barra de captura.",
+        "id": "Pilih aplikasi dan audio yang direkam serta atur bilah alat tangkapan layar.",
+        "tr": "Kaydedilecek uygulama ve sesi seçin, ekran görüntüsü çubuğunu ayarlayın.",
+        "es": "Elige qué app y audio grabar y personaliza la barra de capturas de pantalla."
+      },
       "category": "camera",
       "certificates": [
         "3c18719ba633ed0e891d8dca62053c849986156fd10410bd5f0115113ffa6075"
@@ -157,7 +301,19 @@
       "repo": "SleepStore",
       "packageName": "net.ryuya_dev.sleepstore",
       "title": "SleepStore",
-      "description": "ディープスリープ中のアプリの更新表示",
+      "description": "アプリをディープスリープに入れたまま、ストアで更新を確認できます。",
+      "descriptions": {
+        "en": "Check for app updates without taking apps out of deep sleep.",
+        "ja": "アプリをディープスリープに入れたまま、ストアで更新を確認できます。",
+        "ko": "앱을 초절전 상태로 유지하면서 스토어에서 업데이트를 확인합니다.",
+        "zh-CN": "无需将应用移出深度休眠列表，即可在应用商店检查更新。",
+        "zh-TW": "不必將應用程式移出深度休眠清單，就能在商店檢查更新。",
+        "ru": "Проверяйте обновления в магазине, не выводя приложения из глубокого сна.",
+        "pt-BR": "Confira atualizações na loja sem tirar os apps da suspensão profunda.",
+        "id": "Cek pembaruan aplikasi tanpa mengeluarkannya dari mode tidur pulas.",
+        "tr": "Uygulamaları derin uykudan çıkarmadan mağazada güncellemeleri kontrol edin.",
+        "es": "Busca actualizaciones sin sacar las apps de la suspensión profunda."
+      },
       "category": "device",
       "certificates": [
         "9d1f5a2cea5340c434682221e355cbfc92f8a97cdf6994f782ff6d96660a90b6"
@@ -171,7 +327,19 @@
       "repo": "galaxy-shutter-mute-manager",
       "packageName": "net.ryuya.dev.galaxyshutter.mute.manager",
       "title": "Galaxy Shutter Mute Manager",
-      "description": "シャッター音の設定を管理",
+      "description": "Shizuku で Galaxy Shutter Mute の導入・更新と権限付与ができます。",
+      "descriptions": {
+        "en": "Use Shizuku to install, update and grant permissions to Galaxy Shutter Mute.",
+        "ja": "Shizuku で Galaxy Shutter Mute の導入・更新と権限付与ができます。",
+        "ko": "Shizuku로 Galaxy Shutter Mute를 설치하거나 업데이트하고 권한을 부여합니다.",
+        "zh-CN": "用 Shizuku 安装、更新 Galaxy Shutter Mute 并授予所需权限。",
+        "zh-TW": "使用 Shizuku 安裝、更新 Galaxy Shutter Mute 並授予所需權限。",
+        "ru": "Управляйте установкой и разрешениями Galaxy Shutter Mute через Shizuku.",
+        "pt-BR": "Instale o Galaxy Shutter Mute e conceda permissões pelo Shizuku.",
+        "id": "Instal, perbarui, dan beri izin ke Galaxy Shutter Mute lewat Shizuku.",
+        "tr": "Shizuku ile Galaxy Shutter Mute’u yükleyin ve izinlerini yönetin.",
+        "es": "Usa Shizuku para instalar, actualizar y dar permisos a Galaxy Shutter Mute."
+      },
       "category": "camera",
       "certificates": [
         "5fcf43c524c48708405bd61f78300a91a4e10ca0ceebfe130c650c7d679f2da5"
@@ -181,7 +349,19 @@
       "repo": "galaxy-shutter-mute",
       "packageName": "net.ryuya.dev.galaxyshutter.mute",
       "title": "Galaxy Shutter Mute",
-      "description": "カメラのシャッター音を調整",
+      "description": "対応する Galaxy でカメラのシャッター音をオン・オフできます。",
+      "descriptions": {
+        "en": "Turn the camera shutter sound on or off on supported Galaxy devices.",
+        "ja": "対応する Galaxy でカメラのシャッター音をオン・オフできます。",
+        "ko": "지원되는 Galaxy 기기에서 카메라 셔터음을 켜거나 끕니다.",
+        "zh-CN": "在支持的 Galaxy 设备上开启或关闭相机快门声。",
+        "zh-TW": "在支援的 Galaxy 裝置上開啟或關閉相機快門聲。",
+        "ru": "Включайте и выключайте звук затвора на совместимых устройствах Galaxy.",
+        "pt-BR": "Ative ou desative o som do obturador em aparelhos Galaxy compatíveis.",
+        "id": "Aktifkan atau matikan suara rana kamera di perangkat Galaxy yang kompatibel.",
+        "tr": "Desteklenen Galaxy cihazlarında kamera deklanşör sesini açın veya kapatın.",
+        "es": "Activa o desactiva el sonido del obturador en los Galaxy compatibles."
+      },
       "category": "camera",
       "certificates": [
         "5fcf43c524c48708405bd61f78300a91a4e10ca0ceebfe130c650c7d679f2da5"
@@ -191,7 +371,19 @@
       "repo": "HomePodBridge",
       "packageName": "net.ryuya_dev.homepodbridge",
       "title": "HomePod Bridge",
-      "description": "HomePodへの音声転送・音声モードと遅延の調整",
+      "description": "Android の音声を AirPlay 2 で HomePod や HomePod mini に送ります。",
+      "descriptions": {
+        "en": "Stream Android audio to HomePod or HomePod mini over AirPlay 2.",
+        "ja": "Android の音声を AirPlay 2 で HomePod や HomePod mini に送ります。",
+        "ko": "AirPlay 2로 Android 기기의 소리를 HomePod 또는 HomePod mini로 전송합니다.",
+        "zh-CN": "通过 AirPlay 2 将安卓设备的声音传到 HomePod 或 HomePod mini。",
+        "zh-TW": "透過 AirPlay 2 將 Android 裝置的聲音串流到 HomePod 或 HomePod mini。",
+        "ru": "Передавайте звук с Android на HomePod или HomePod mini через AirPlay 2.",
+        "pt-BR": "Transmita o áudio do Android para o HomePod ou HomePod mini via AirPlay 2.",
+        "id": "Kirim audio Android ke HomePod atau HomePod mini lewat AirPlay 2.",
+        "tr": "Android sesini AirPlay 2 ile HomePod veya HomePod mini’ye aktarın.",
+        "es": "Envía el audio de Android al HomePod o HomePod mini mediante AirPlay 2."
+      },
       "category": "device",
       "certificates": [
         "90890d1b2de09cdfd17b2b20c7a6b069a9559f7bad345c17c6d969d336599b8c"
@@ -205,7 +397,19 @@
       "repo": "GalaxyGameMonitor",
       "packageName": "net.ryuya_dev.galaxygamemonitor",
       "title": "Galaxy Game Monitor",
-      "description": "ゲームブースターのCPU・GPU負荷表示、GOSのGPUクロック上限とGMU目標FPSの設定",
+      "description": "ゲームブースターで CPU・GPU 負荷とメモリ使用量を確認できます。",
+      "descriptions": {
+        "en": "See CPU, GPU and memory usage in Game Booster and tune performance.",
+        "ja": "ゲームブースターで CPU・GPU 負荷とメモリ使用量を確認できます。",
+        "ko": "게임 부스터에서 CPU, GPU, 메모리 사용량을 확인하고 성능을 조절합니다.",
+        "zh-CN": "在游戏助推器中查看 CPU、GPU 和内存使用情况，调整游戏性能。",
+        "zh-TW": "在遊戲加速器中查看 CPU、GPU 和記憶體用量，調整遊戲效能。",
+        "ru": "Следите за нагрузкой на CPU и GPU и расходом памяти в Game Booster.",
+        "pt-BR": "Veja o uso de CPU, GPU e memória no Game Booster e ajuste o desempenho.",
+        "id": "Pantau penggunaan CPU, GPU, dan memori di Game Booster serta atur performa.",
+        "tr": "Game Booster’da CPU, GPU ve bellek kullanımını izleyin.",
+        "es": "Consulta el uso de CPU, GPU y memoria en Game Booster."
+      },
       "category": "device",
       "certificates": [
         "e045b00c5fd69f0bd6b2f8cd7a044a2952c32ea063b081c6702f5972c774efd9"
@@ -219,7 +423,19 @@
       "repo": "GalaxyChargeMonitor",
       "packageName": "dev.ryuya.galaxycharge",
       "title": "Galaxy Charge Monitor",
-      "description": "充電状態・温度制限・充電設定を読み取り専用で監視",
+      "description": "充電状況と、温度など充電速度を制限している要因を確認できます。",
+      "descriptions": {
+        "en": "Check charging status and see what limits charging speed.",
+        "ja": "充電状況と、温度など充電速度を制限している要因を確認できます。",
+        "ko": "충전 상태와 온도 등 충전 속도를 제한하는 요인을 확인합니다.",
+        "zh-CN": "查看充电状态以及温度等限制充电速度的因素。",
+        "zh-TW": "查看充電狀態，以及溫度等限制充電速度的因素。",
+        "ru": "Проверяйте состояние зарядки и узнавайте, что ограничивает её скорость.",
+        "pt-BR": "Confira o estado do carregamento e o que limita a velocidade da carga.",
+        "id": "Lihat status pengisian daya dan faktor yang membatasi kecepatannya.",
+        "tr": "Şarj durumunu ve şarj hızını sınırlayan etkenleri görün.",
+        "es": "Consulta el estado de la carga y qué limita su velocidad."
+      },
       "category": "device",
       "certificates": [
         "23c06734e5e8872c9404032fcd6288e90743a711121ac7cb6847aeef72704ca3"
@@ -229,7 +445,19 @@
       "repo": "galaxy-diag",
       "packageName": "dev.ryuya.galaxydiag",
       "title": "Galaxy DIAG",
-      "description": "Galaxyのモデム測定接続を自動準備",
+      "description": "Network Signal Guru での電波測定に向けてモデム接続を準備します。",
+      "descriptions": {
+        "en": "Prepare the Galaxy modem for signal measurements with Network Signal Guru.",
+        "ja": "Network Signal Guru での電波測定に向けてモデム接続を準備します。",
+        "ko": "Network Signal Guru로 신호를 측정할 수 있도록 Galaxy 모뎀 연결을 준비합니다.",
+        "zh-CN": "为 Network Signal Guru 测量信号建立 Galaxy 调制解调器连接。",
+        "zh-TW": "準備 Galaxy 數據機連線，供 Network Signal Guru 測量訊號。",
+        "ru": "Подготавливает модем Galaxy к замерам сигнала в Network Signal Guru.",
+        "pt-BR": "Prepare o modem do Galaxy para medir o sinal com o Network Signal Guru.",
+        "id": "Siapkan modem Galaxy untuk mengukur sinyal dengan Network Signal Guru.",
+        "tr": "Galaxy modemini Network Signal Guru ile sinyal ölçümüne hazırlar.",
+        "es": "Prepara el módem del Galaxy para medir la señal con Network Signal Guru."
+      },
       "category": "device",
       "certificates": [
         "76328777ec6aec98ac9fb70378b2715c72b057c58ae6edb08b6197a1e1d158c2"
@@ -239,7 +467,19 @@
       "repo": "app-battery-tools",
       "packageName": "net.ryuya_dev.appbatterytools",
       "title": "App Battery Tools",
-      "description": "アプリごとの不要な電池消費を抑制",
+      "description": "選んだアプリの余分な電池消費とメモリ使用量を抑えます。",
+      "descriptions": {
+        "en": "Reduce unnecessary battery and memory use in selected apps.",
+        "ja": "選んだアプリの余分な電池消費とメモリ使用量を抑えます。",
+        "ko": "선택한 앱의 불필요한 배터리 및 메모리 사용을 줄입니다.",
+        "zh-CN": "减少所选应用不必要的耗电和内存占用。",
+        "zh-TW": "減少所選應用程式不必要的耗電與記憶體用量。",
+        "ru": "Снижает лишний расход заряда и памяти у выбранных приложений.",
+        "pt-BR": "Reduza o consumo desnecessário de bateria e memória dos apps escolhidos.",
+        "id": "Kurangi pemakaian baterai dan memori berlebih pada aplikasi pilihan.",
+        "tr": "Seçtiğiniz uygulamaların gereksiz pil ve bellek kullanımını azaltın.",
+        "es": "Reduce el consumo innecesario de batería y memoria de las apps elegidas."
+      },
       "category": "device",
       "certificates": [
         "075d75e7a93f2e185e1000566e8bb14947c0d1c96b1a8b0418b0b709a92d18e3"
@@ -253,7 +493,19 @@
       "repo": "simeji-clean",
       "packageName": "net.ryuya_dev.simejiclean",
       "title": "Simeji Clean",
-      "description": "Simejiの特定の広告・おすすめパネルを非表示にする",
+      "description": "Simeji キーボードに自動で表示されるキャンペーンや広告パネルを隠します。",
+      "descriptions": {
+        "en": "Hide pop-up promotions and ad panels in the Simeji keyboard.",
+        "ja": "Simeji キーボードに自動で表示されるキャンペーンや広告パネルを隠します。",
+        "ko": "Simeji 키보드에 자동으로 뜨는 프로모션과 광고 패널을 숨깁니다.",
+        "zh-CN": "隐藏 Simeji 键盘自动弹出的推广活动和广告面板。",
+        "zh-TW": "隱藏 Simeji 鍵盤自動彈出的促銷活動和廣告面板。",
+        "ru": "Скройте всплывающие акции и рекламные панели в клавиатуре Simeji.",
+        "pt-BR": "Oculte promoções e painéis de anúncios que aparecem no teclado Simeji.",
+        "id": "Sembunyikan promosi dan panel iklan yang muncul di papan ketik Simeji.",
+        "tr": "Simeji klavyesinde açılan kampanyaları ve reklam panellerini gizleyin.",
+        "es": "Oculta promociones y paneles de anuncios del teclado Simeji."
+      },
       "category": "appearance",
       "certificates": [
         "67db8e3df1bc1e0be42e3f78958688a32c8444d23c817974dbb84016f0700329"
@@ -267,7 +519,19 @@
       "repo": "package-installer-compat",
       "packageName": "net.ryuya_dev.packageinstallercompat",
       "title": "Package Installer Compatibility",
-      "description": "純正インストーラーで低いtarget SDKのAPKをインストールできるようにする",
+      "description": "古い Android 向けの APK を標準インストーラーで導入できるようにします。",
+      "descriptions": {
+        "en": "Install APKs targeting older Android versions with the system installer.",
+        "ja": "古い Android 向けの APK を標準インストーラーで導入できるようにします。",
+        "ko": "기본 설치 프로그램으로 이전 Android 버전용 APK를 설치할 수 있습니다.",
+        "zh-CN": "使用系统安装程序安装面向旧版安卓的 APK。",
+        "zh-TW": "使用系統安裝程式安裝針對舊版 Android 設計的 APK。",
+        "ru": "Устанавливайте APK для старых версий Android через системный установщик.",
+        "pt-BR": "Instale APKs para versões antigas do Android com o instalador do sistema.",
+        "id": "Instal APK untuk Android versi lama lewat penginstal bawaan.",
+        "tr": "Eski Android sürümlerine yönelik APK’ları sistem yükleyicisiyle kurun.",
+        "es": "Usa el instalador del sistema con APK para versiones antiguas de Android."
+      },
       "category": "device",
       "certificates": [
         "2e055d8ff93ef42bb8719e230044aa97aaa1c0cd28214ed148f4d48b142962ed"
@@ -281,7 +545,19 @@
       "repo": "DexPilot",
       "packageName": "net.ryuya_dev.installoptimization",
       "title": "DexPilot",
-      "description": "アプリのインストール時のDEX最適化とCPU上限を管理",
+      "description": "インストール時やバックグラウンドでのアプリの最適化方法を調整できます。",
+      "descriptions": {
+        "en": "Tune app optimization during installs and in the background.",
+        "ja": "インストール時やバックグラウンドでのアプリの最適化方法を調整できます。",
+        "ko": "앱 설치 중이나 백그라운드에서 앱을 최적화하는 방식을 조절합니다.",
+        "zh-CN": "自定义应用安装时和后台运行时的优化方式。",
+        "zh-TW": "調整 Android 在安裝時和背景執行時最佳化應用程式的方式。",
+        "ru": "Настройте оптимизацию приложений при установке и в фоновом режиме.",
+        "pt-BR": "Ajuste como o Android otimiza apps na instalação e em segundo plano.",
+        "id": "Atur pengoptimalan aplikasi saat instalasi dan di latar belakang.",
+        "tr": "Kurulumda ve arka planda uygulama optimizasyonunu ayarlayın.",
+        "es": "Ajusta cómo optimiza Android las apps al instalarlas y en segundo plano."
+      },
       "category": "device",
       "certificates": [
         "fb3e5ce97401ddba8bcfa3a7bc5bace5be34d11252b906838c61b82c30b8bba3"
@@ -295,7 +571,19 @@
       "repo": "accessibility-keeper",
       "packageName": "net.ryuya_dev.accessibilitykeeper",
       "title": "Accessibility Keeper",
-      "description": "強制終了してもユーザー補助の許可を保つ",
+      "description": "アプリを強制終了しても、ユーザー補助の許可とショートカットを保持します。",
+      "descriptions": {
+        "en": "Keep accessibility permissions and shortcuts after force-stopping an app.",
+        "ja": "アプリを強制終了しても、ユーザー補助の許可とショートカットを保持します。",
+        "ko": "앱을 강제 종료해도 접근성 권한과 바로가기를 유지합니다.",
+        "zh-CN": "强行停止应用后仍保留无障碍权限和快捷方式。",
+        "zh-TW": "強制停止應用程式後，仍保留無障礙權限和捷徑。",
+        "ru": "Сохраняет разрешения спецвозможностей при остановке приложения.",
+        "pt-BR": "Preserve as permissões de acessibilidade ao forçar a parada de um app.",
+        "id": "Pertahankan izin dan pintasan aksesibilitas saat aplikasi dihentikan paksa.",
+        "tr": "Zorla durdurulan uygulamaların erişilebilirlik izinlerini korur.",
+        "es": "Conserva los permisos de accesibilidad al forzar el cierre de una app."
+      },
       "category": "device",
       "certificates": [
         "03142ba0c66ad51d050263897f25a39aa68f1783e7138c2c724fb377f670cd2d"
@@ -313,7 +601,19 @@
         "firstVersion": "0.3.1"
       },
       "title": "OneDrive Gallery Bridge",
-      "description": "Samsung ギャラリーで OneDrive のアルバムを表示し、写真・動画をストリーミング",
+      "descriptions": {
+        "en": "View OneDrive photos and stream videos directly in Samsung Gallery.",
+        "ja": "OneDrive の写真や動画を Samsung ギャラリーで直接表示・再生できます。",
+        "ko": "삼성 갤러리에서 OneDrive 사진을 보고 동영상을 바로 재생합니다.",
+        "zh-CN": "直接在三星相册中查看 OneDrive 照片和在线播放视频。",
+        "zh-TW": "直接在三星媒體瀏覽器中查看 OneDrive 相片並串流播放影片。",
+        "ru": "Смотрите фото и видео из OneDrive прямо в Галерее Samsung.",
+        "pt-BR": "Veja fotos e reproduza vídeos do OneDrive direto na Galeria Samsung.",
+        "id": "Lihat foto dan putar video OneDrive langsung di Galeri Samsung.",
+        "tr": "OneDrive’daki fotoğraf ve videoları doğrudan Samsung Galeri’de görüntüleyin.",
+        "es": "Ve fotos y reproduce vídeos de OneDrive directamente en Galería de Samsung."
+      },
+      "description": "OneDrive の写真や動画を Samsung ギャラリーで直接表示・再生できます。",
       "category": "device",
       "certificates": [
         "77417775a457a8153b940489ef36be228d06c03226b8d4c478ef546ec6731ef7"
@@ -323,7 +623,19 @@
       "repo": "GalaxyDownmixer",
       "packageName": "net.ryuya_dev.galaxydownmixervector",
       "title": "Galaxy Downmixer",
-      "description": "Galaxy Downmixer",
+      "description": "Apple Music の Dolby Atmos 音声を 12 チャンネルからステレオに変換します。",
+      "descriptions": {
+        "en": "Mix Apple Music’s 12-channel Dolby Atmos audio down to stereo.",
+        "ja": "Apple Music の Dolby Atmos 音声を 12 チャンネルからステレオに変換します。",
+        "ko": "Apple Music의 12채널 Dolby Atmos 오디오를 스테레오로 변환합니다.",
+        "zh-CN": "将 Apple Music 的 12 声道杜比全景声转换为立体声。",
+        "zh-TW": "將 Apple Music 的 12 聲道杜比全景聲轉換為立體聲。",
+        "ru": "Преобразует 12-канальный звук Dolby Atmos в Apple Music в стерео.",
+        "pt-BR": "Converta o áudio Dolby Atmos de 12 canais do Apple Music em estéreo.",
+        "id": "Ubah audio Dolby Atmos 12 kanal di Apple Music menjadi stereo.",
+        "tr": "Apple Music’teki 12 kanallı Dolby Atmos sesini stereoya dönüştürün.",
+        "es": "Convierte el audio Dolby Atmos de 12 canales de Apple Music a estéreo."
+      },
       "category": "device",
       "certificates": [
         "07bb58392fa5680b6294ab90f49042230b6b1944cd1b7ceb0aada503ec7c92dd"
@@ -337,7 +649,19 @@
       "repo": "VectorBroadcastGuard",
       "packageName": "net.ryuya_dev.vectorbroadcastguard",
       "title": "Vector Broadcast Guard",
-      "description": "Vector Broadcast Guard",
+      "description": "ADB の差分インストール後も Vector がモジュールを認識できるようにします。",
+      "descriptions": {
+        "en": "Help Vector find modules after incremental ADB installs.",
+        "ja": "ADB の差分インストール後も Vector がモジュールを認識できるようにします。",
+        "ko": "ADB 증분 설치 후 Vector가 모듈을 인식하지 못하는 문제를 해결합니다.",
+        "zh-CN": "修复 ADB 增量安装后 Vector 无法识别模块的问题。",
+        "zh-TW": "修正 ADB 增量安裝後 Vector 無法辨識模組的問題。",
+        "ru": "Помогает Vector находить модули после инкрементальной установки через ADB.",
+        "pt-BR": "Ajuda o Vector a detectar módulos após instalações incrementais via ADB.",
+        "id": "Bantu Vector mendeteksi modul setelah penginstalan inkremental lewat ADB.",
+        "tr": "Artımlı ADB yüklemelerinden sonra Vector’ün modülleri bulmasını sağlar.",
+        "es": "Ayuda a Vector a detectar módulos tras una instalación incremental con ADB."
+      },
       "category": "device",
       "certificates": [
         "c4792c19a908798ad2652752b1b59a300454b7655de223db9edb025cd4051cd9"
@@ -351,7 +675,19 @@
       "repo": "galaxy-memory-diet",
       "packageName": "net.ryuya_dev.galaxymemorydiet",
       "title": "Galaxy Memory Diet",
-      "description": "機能削減なしでZRAM圧縮・VM・THP・常時トレースを調整するKernelSUモジュール管理アプリ",
+      "description": "Galaxy のメモリ圧縮とスワップを調整して RAM 使用量を抑えます。",
+      "descriptions": {
+        "en": "Tune memory compression and swap to reduce RAM use on Galaxy.",
+        "ja": "Galaxy のメモリ圧縮とスワップを調整して RAM 使用量を抑えます。",
+        "ko": "Galaxy의 메모리 압축과 스왑을 조절해 RAM 사용량을 줄입니다.",
+        "zh-CN": "调整 Galaxy 的内存压缩和交换设置，降低 RAM 占用。",
+        "zh-TW": "調整 Galaxy 的記憶體壓縮與交換設定，降低 RAM 用量。",
+        "ru": "Настройте сжатие памяти и подкачку, чтобы снизить расход ОЗУ на Galaxy.",
+        "pt-BR": "Ajuste a compressão e o swap para reduzir o uso de RAM no Galaxy.",
+        "id": "Atur kompresi memori dan swap untuk mengurangi penggunaan RAM di Galaxy.",
+        "tr": "Bellek sıkıştırma ve takas ayarlarıyla RAM kullanımını azaltın.",
+        "es": "Ajusta la compresión y el intercambio de memoria para usar menos RAM."
+      },
       "category": "device",
       "certificates": [
         "420671be41f794f57248fe995e14b5f878399b80d70528d45109c056db57a64c"
@@ -361,7 +697,19 @@
       "repo": "galaxy-game-diet",
       "packageName": "net.ryuya_dev.galaxygamediet",
       "title": "Galaxy Game Diet",
-      "description": "ゲーム起動中だけCPU熱枠集中・スタッター防止VM/I/O・安全メモリ確保を自動適用するKernelSUモジュール管理アプリ",
+      "description": "ゲーム中だけ CPU・メモリ・ストレージの動作を調整し、カクつきを抑えます。",
+      "descriptions": {
+        "en": "Tune CPU, memory and storage only while gaming to reduce stutter.",
+        "ja": "ゲーム中だけ CPU・メモリ・ストレージの動作を調整し、カクつきを抑えます。",
+        "ko": "게임 중에만 CPU, 메모리, 저장장치 동작을 조절해 끊김을 줄입니다.",
+        "zh-CN": "仅在游戏时调整 CPU、内存和存储读写，减少卡顿。",
+        "zh-TW": "僅在遊戲時調整 CPU、記憶體和儲存裝置讀寫，減少卡頓。",
+        "ru": "Снижает рывки, настраивая процессор и память только во время игры.",
+        "pt-BR": "Ajusta CPU, memória e armazenamento só ao jogar para reduzir engasgos.",
+        "id": "Mengatur CPU dan memori hanya saat bermain agar gim lebih lancar.",
+        "tr": "Takılmaları azaltmak için CPU ve belleği yalnızca oyun sırasında ayarlar.",
+        "es": "Ajusta la CPU y la memoria solo mientras juegas para reducir tirones."
+      },
       "category": "device",
       "certificates": [
         "e74d6375b5f1e8ae8d4b61f0da6f85b7ddd5a3481997a77c2a4bf5401d733703"
@@ -371,7 +719,19 @@
       "repo": "GalaxyCodecTools",
       "packageName": "net.ryuya_dev.galaxycodectools",
       "title": "Galaxy Codec Tools",
-      "description": "Snapdragon搭載Galaxy向けのBluetoothオーディオコーデック拡張・最適化ツール",
+      "description": "Snapdragon 搭載 Galaxy で aptX HD などの Bluetooth コーデックを使えます。",
+      "descriptions": {
+        "en": "Enable more Bluetooth audio codecs on Galaxy phones with Snapdragon.",
+        "ja": "Snapdragon 搭載 Galaxy で aptX HD などの Bluetooth コーデックを使えます。",
+        "ko": "Snapdragon 탑재 Galaxy에서 aptX HD 등 Bluetooth 오디오 코덱을 추가합니다.",
+        "zh-CN": "在搭载骁龙的 Galaxy 手机上启用 aptX HD 等蓝牙音频编解码器。",
+        "zh-TW": "在搭載 Snapdragon 的 Galaxy 手機上啟用 aptX HD 等藍牙音訊編解碼器。",
+        "ru": "Включите дополнительные аудиокодеки Bluetooth на Galaxy со Snapdragon.",
+        "pt-BR": "Ative mais codecs de áudio Bluetooth em aparelhos Galaxy com Snapdragon.",
+        "id": "Aktifkan lebih banyak codec audio Bluetooth di Galaxy dengan Snapdragon.",
+        "tr": "Snapdragon’lu Galaxy cihazlarda ek Bluetooth ses kodeklerini açın.",
+        "es": "Activa más códecs de audio Bluetooth en dispositivos Galaxy con Snapdragon."
+      },
       "category": "device",
       "certificates": [
         "41984c297db40edd4a71081a8274fdf8eb8af5d483b647a09659166ec9d0bd06"

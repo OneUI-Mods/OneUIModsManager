@@ -47,6 +47,7 @@
     <string name="verified">Пакет, сертификат и хеш SHA-256 проверены</string>
     <string name="open_app">Открыть приложение</string>
     <string name="app_info">О приложении</string>
+    <string name="open_repository">Открыть репозиторий</string>
     <string name="release_page">Открыть выпуск на GitHub</string>
     <string name="source">Репозиторий</string>
     <string name="whats_new">Что нового</string>

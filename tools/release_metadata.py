@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate public release metadata from a signed APK, without reading signing keys."""
+"""署名鍵を読み込まずに署名済み APK と公開カタログからリリース情報を生成する。"""
 import argparse
 import hashlib
 import json
@@ -9,6 +9,10 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def valid_summary(text):
+    return isinstance(text, str) and bool(text.strip()) and len(text) <= 400
 
 
 def write_metadata(apk, output, tools, catalog=ROOT / "catalog/apps.json"):
@@ -37,8 +41,20 @@ def write_metadata(apk, output, tools, catalog=ROOT / "catalog/apps.json"):
     metadata = {"schema": 1, "packageName": pkg, "versionCode": code,
                 "versionName": version, "apk": apk.name,
                 "sha256": hashlib.sha256(apk.read_bytes()).hexdigest()}
+    descriptions = app.get("descriptions")
+    summaries = {}
+    if isinstance(descriptions, dict):
+        summaries = {tag: text for tag, text in descriptions.items() if tag.strip() and valid_summary(text)}
+    summary = summaries.get("en", app.get("description"))
+    if valid_summary(summary):
+        metadata["summary"] = summary
+    if summaries:
+        metadata["summaries"] = summaries
+    raw = json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
+    if len(raw.encode("utf-8")) > 16384:
+        raise ValueError("Release metadata exceeds the app's 16 KiB limit")
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    output.write_text(raw, encoding="utf-8")
     return metadata
 
 

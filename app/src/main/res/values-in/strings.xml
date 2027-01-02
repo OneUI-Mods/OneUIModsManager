@@ -47,6 +47,7 @@
     <string name="verified">Paket, sertifikat, dan hash SHA-256 telah diverifikasi</string>
     <string name="open_app">Buka aplikasi</string>
     <string name="app_info">Info aplikasi</string>
+    <string name="open_repository">Buka repositori</string>
     <string name="release_page">Buka rilis di GitHub</string>
     <string name="source">Repositori</string>
     <string name="whats_new">Catatan rilis</string>

@@ -33,6 +33,8 @@ python3 tools/package_release.py --check-release-apk app/build/outputs/apk/relea
 
 初回オフライン用の`assets/catalog.json`は、ビルド時の`generateCatalogAssets`が公開JSONから自動生成します。生成先は`app/build/generated/catalogAssets`で、Gitへ登録しません。APK構造検査で同梱データと元の公開JSONが一致することも照合します。
 
+一覧と詳細に表示する短い説明は、日本語を`description`に、各言語の訳を任意の`descriptions`に登録します。キーは`en`、`ja`、`ko`、`zh-CN`、`zh-TW`、`ru`、`pt-BR`、`id`、`tr`、`es`を使用しています。各訳は空白だけの文字列を避け、400文字以内に収めます。一覧では最大2行まで表示し、検索と読み上げには全文を使います。
+
 `repo`、`packageName`、公開証明書のSHA-256、表示情報だけを登録します。`knownVersions`のようなリリース別の値は登録しません。新しいリリースの版・説明・公開日・実験版区分・APK・ハッシュは各リポジトリのGitHub Release APIから取得します。秘密鍵・パスワードは登録しません。署名鍵ローテーション時はAndroidの署名履歴と一致する証明書を確認してから更新します。
 
 更新の流れは次のとおりです。
@@ -59,6 +61,8 @@ Javaはgoogle-java-formatを使用します。画面には内部クラス名や�
 管理一覧とリリースは分離します。各リポジトリの公開Releaseへ`release-metadata.json`を添付すると、タグだけでなくAPKのversionCodeで比較できます。情報がない旧リリースもタグによる比較を継続します。ダウンロード後は、すべてのAPKをパッケージ・署名・ハッシュ・実際のversionCodeで再検証します。
 
 `tools/release_metadata.py`は署名済みAPKからパッケージ、versionCode、versionName、ファイル名、SHA-256を自動生成します。公開カタログの署名と一致する非debuggable APKだけを受け付け、秘密鍵は使用しません。管理アプリ自身の配布スクリプトも自動生成します。
+
+`release-metadata.json`は`schema: 1`を維持し、任意の`summaries`にカタログの各訳、`summary`に英語の訳（なければ`description`）を収録します。管理アプリは表示言語に合うリリースの訳、`summary`、カタログの訳、`description`の順に参照します。リリースに説明がある場合は、カタログだけを編集してもその説明は変わりません。公開済みのJSONは、スキーマとAPK由来の5項目が一致すれば説明の有無や差異にかかわらずそのまま残します。いずれかが違えば処理を中止します。
 
 公開済みReleaseへ追加する場合は、次を実行できます。`--dry-run`では照合だけを行います。APK・タグ・リリース文は変更しません。
 

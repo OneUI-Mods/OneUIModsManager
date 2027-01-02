@@ -35,15 +35,23 @@ object Catalog {
             Catalog.read(String(input.readAllBytes(), StandardCharsets.UTF_8))!!
         }
 
-    private fun mergeMigrations(
+    internal fun mergeBundled(
         latest: MutableList<AppEntry?>?,
         bundled: MutableList<AppEntry?>,
     ): MutableList<AppEntry?> {
-        val rules = bundled.filterNotNull().filter { it.migration != null }.associateBy { it.repo }
+        val byRepo = bundled.filterNotNull().associateBy { it.repo }
+        val rules = byRepo.filterValues { it.migration != null }
         val entries = latest!!.filterNotNull()
         val cachedListPredatesMigration = entries.none { it.migration != null }
         val merged = entries.map { app ->
-            if (app.migration == null) rules[app.repo] ?: app else app
+            val local = byRepo[app.repo]
+            when {
+                app.migration == null && local?.migration != null -> local
+                // 更新直後に旧カタログのキャッシュが残っていても、同じアプリの翻訳を使う。
+                app.descriptions.isEmpty() && local != null && local.packageName == app.packageName ->
+                    app.copy(descriptions = local.descriptions)
+                else -> app
+            }
         } + if (cachedListPredatesMigration) rules.values.filter { rule -> entries.none { it.repo == rule.repo } }
             else emptyList()
         return List.copyOf<AppEntry?>(merged)
@@ -56,7 +64,7 @@ object Catalog {
         val cache = File(context.filesDir, "catalog.json")
         if (!cache.isFile()) return bundled
         return try {
-            mergeMigrations(read(Io.read(cache)), bundled)
+            mergeBundled(read(Io.read(cache)), bundled)
         } catch (ignored: Exception) {
             bundled
         }
@@ -73,7 +81,7 @@ object Catalog {
             512000,
         )!!
         val raw = if (response.unchanged) Io.read(cache) else response.text
-        val result = mergeMigrations(Catalog.read(raw), bundled(c))
+        val result = mergeBundled(Catalog.read(raw), bundled(c))
         if (!response.unchanged) {
             Io.write(cache, raw!!)
             prefs.edit().putString("catalog_etag", response.etag).apply()

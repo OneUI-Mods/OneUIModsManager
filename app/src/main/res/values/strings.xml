@@ -47,6 +47,7 @@
     <string name="verified">Package, certificate, and SHA-256 verified</string>
     <string name="open_app">Open app</string>
     <string name="app_info">App info</string>
+    <string name="open_repository">Open repository</string>
     <string name="release_page">Open GitHub release</string>
     <string name="source">Repository</string>
     <string name="whats_new">Release notes</string>

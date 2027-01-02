@@ -47,6 +47,7 @@
     <string name="verified">パッケージ・証明書・SHA-256を照合済み</string>
     <string name="open_app">アプリを開く</string>
     <string name="app_info">アプリ情報</string>
+    <string name="open_repository">リポジトリを開く</string>
     <string name="release_page">GitHubでリリースを開く</string>
     <string name="source">リポジトリ</string>
     <string name="whats_new">変更内容</string>

@@ -3,7 +3,7 @@ package dev.ryuya.oneuimods
 import kotlin.jvm.JvmRecord
 
 @JvmRecord
-data class Release(
+data class Release @JvmOverloads constructor(
     val tag: String?,
     val name: String?,
     val notes: String?,
@@ -15,6 +15,8 @@ data class Release(
     val metadata: Release.Asset?,
     val versionCode: Long,
     val versionName: String?,
+    val summary: String? = null,
+    val summaries: Map<String, String> = emptyMap(),
 ) {
     @JvmRecord
     data class Asset(val name: String?, val url: String?, val digest: String?, val size: Long, val id: Long = 0) {

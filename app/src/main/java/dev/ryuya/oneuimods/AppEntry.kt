@@ -8,7 +8,7 @@ import org.json.JSONException
 import org.json.JSONObject
 
 @JvmRecord
-data class AppEntry(
+data class AppEntry @JvmOverloads constructor(
     val repo: String?,
     val packageName: String?,
     val title: String?,
@@ -16,6 +16,7 @@ data class AppEntry(
     val category: String?,
     val certificates: MutableSet<String?>?,
     val migration: PackageMigration? = null,
+    val descriptions: Map<String, String> = emptyMap(),
 ) {
     fun repositoryUrl(): String? {
         return "https://github.com/OneUI-Mods/" + repo
@@ -52,6 +53,7 @@ data class AppEntry(
                 value.optString("category", "device"),
                 Set.copyOf<String?>(certs),
                 PackageMigration.parse(value.optJSONObject("replaces"), pkg),
+                LocalizedText.translations(value.optJSONObject("descriptions")),
             )
         }
     }

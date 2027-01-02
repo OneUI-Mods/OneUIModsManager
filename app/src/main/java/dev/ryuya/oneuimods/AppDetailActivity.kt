@@ -41,6 +41,7 @@ class AppDetailActivity : InstallerActivity() {
     private var savedScroll: Int = 0
     private data class DetailKey(
         val status: String?, val installed: InstalledApp?, val release: Release?,
+        val description: String,
         val downloading: Boolean, val active: Boolean, val error: String?,
         val shutterPermission: Boolean, val previous: InstalledApp?,
     )
@@ -128,16 +129,20 @@ class AppDetailActivity : InstallerActivity() {
     override fun refreshView() {
         if (body == null) return
         val manager = state!!
-        val entry = app!!
+        val entry = manager.find(app!!.repo) ?: app!!
+        app = entry
         val release = manager.release(entry)
+        val description = LocalizedText(resources.configuration.locales[0]).description(entry, release)
         val installed = InstalledApp.read(this, entry)
         val ready = ReadyStore.read(this, entry)
         val status = AppStatus.label(this, manager, entry, ready)
         val shutterNeedsPermission = ShutterMuteSetup.needsPermission(this, entry)
         val previous = PackageMigration.previous(this, entry)
         val downloadError = manager.downloadError?.takeIf { it.repo == entry.repo }?.reason
-        val key = DetailKey(status, installed, release, manager.downloading, manager.downloadRepo == entry.repo,
-            downloadError, shutterNeedsPermission, previous)
+        val key = DetailKey(
+            status, installed, release, description, manager.downloading, manager.downloadRepo == entry.repo,
+            downloadError, shutterNeedsPermission, previous,
+        )
         if (key == renderedKey) {
             refreshProgress()
             return
@@ -175,10 +180,12 @@ class AppDetailActivity : InstallerActivity() {
         val heading = styled(app!!.title, MR.style.TextAppearance_Material3_HeadlineSmall, false)
         heading.setAccessibilityHeading(true)
         names.addView(heading, LayoutParams(-1, -2))
-        names.addView(
-            styled(app!!.description, MR.style.TextAppearance_Material3_BodyMedium, true),
-            spaced(2),
-        )
+        if (description.isNotBlank()) {
+            names.addView(
+                styled(description, MR.style.TextAppearance_Material3_BodyMedium, true),
+                spaced(2),
+            )
+        }
         if (previous == null) {
             val pill = LayoutParams(-2, -2)
             pill.topMargin = Ui.dp(this, 8)
@@ -262,6 +269,9 @@ class AppDetailActivity : InstallerActivity() {
             download.setMinHeight(Ui.dp(this, 56))
             action(body!!, download, 16)
         }
+        val repository = Ui.button(this, R.string.open_repository, false)!!
+        repository.setOnClickListener { Ui.browse(this, entry.repositoryUrl()!!) }
+        if (installed == null) action(body!!, repository, 8)
         if (state!!.downloading && state!!.downloadRepo == app!!.repo) {
             downloadProgress =
                 styled(
@@ -315,6 +325,7 @@ class AppDetailActivity : InstallerActivity() {
             infoParams.marginStart = Ui.dp(this, 8)
             pair.addView(info, infoParams)
             body!!.addView(pair, spaced(if (body!!.getChildCount() > 1) 12 else 16))
+            action(body!!, repository, 8)
         }
         if (shutterNeedsPermission) {
             val grant = Ui.tonal(this, R.string.shutter_grant_button)
